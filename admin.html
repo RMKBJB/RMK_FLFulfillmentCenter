@@ -200,6 +200,7 @@
                 <th class="px-3 py-3 font-semibold"><button type="button" onclick="toggleAdmSort('kode')" class="sort-btn uppercase">Kode <span class="sort-icon">↕</span></button></th>
                 <th class="px-3 py-3 font-semibold"><button type="button" onclick="toggleAdmSort('unit')" class="sort-btn uppercase">Unit Kerja <span class="sort-icon">↕</span></button></th>
                 <th class="px-3 py-3 font-semibold">Wilayah</th>
+                <th class="px-3 py-3 font-semibold">Periode</th>
                 <th class="px-3 py-3 font-semibold text-right">MPP Optimum</th>
                 <th class="px-3 py-3 font-semibold text-right">MPP Efficiency</th>
                 <th class="px-3 py-3 font-semibold text-right">Organik</th>
@@ -223,15 +224,15 @@
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl"></div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby3KTtaoQDJEItf1ceupfeAGpGa10TP85uXQwXAjLQQovOTiO9ZBVCU8Va1kV8SoFQL1Q/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzEUGu8xoeVxA1y_xG2ujvh4MX_iNZz9_pYcM-DhaWd_4kTw9KniUigWED-swpKucKljQ/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const ADMIN_UNLOCK_KEY = "FFC_ADMIN_UNLOCKED";
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] };
-      } catch { return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] }; }
+        return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] };
+      } catch { return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] }; }
     }
 
     function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
@@ -351,20 +352,25 @@
       finally { isSaving = false; }
     }
 
-    function readMppRowInputs(kode) {
+    function readMppRowInputs(rowKey, kode, periode) {
       return {
         kode,
-        optimum: Math.max(0, Number(document.getElementById(`opt_${kode}`).value) || 0),
-        efficiency: Math.max(0, Number(document.getElementById(`eff_${kode}`).value) || 0),
-        organik: Math.max(0, Number(document.getElementById(`org_${kode}`).value) || 0),
-        abdi: Math.max(0, Number(document.getElementById(`abd_${kode}`).value) || 0)
+        periode: periode || "",
+        optimum: Math.max(0, Number(document.getElementById(`opt_${rowKey}`).value) || 0),
+        efficiency: Math.max(0, Number(document.getElementById(`eff_${rowKey}`).value) || 0),
+        organik: Math.max(0, Number(document.getElementById(`org_${rowKey}`).value) || 0),
+        abdi: Math.max(0, Number(document.getElementById(`abd_${rowKey}`).value) || 0)
       };
     }
 
-    async function saveSingleMpp(kode) {
+    function makeRowKey(kode, periode, idx) {
+      return `${kode}__${String(periode || "").replace(/\W+/g, "_")}__${idx}`;
+    }
+
+    async function saveSingleMpp(rowKey, kode, periode) {
       if (isSaving) return; isSaving = true;
       try {
-        const res = await apiPostAction({ action: "updateMppSingle", actor: "RMK_PUSAT", row: readMppRowInputs(kode) });
+        const res = await apiPostAction({ action: "updateMppSingle", actor: "RMK_PUSAT", row: readMppRowInputs(rowKey, kode, periode) });
         if (!res.ok) return showToast(res.error || `Gagal menyimpan ${kode}.`);
         await syncAdminState(); showToast(`Formasi ${kode} tersimpan.`);
       } catch { showToast("Koneksi ke Spreadsheet gagal."); }
@@ -375,7 +381,9 @@
       if (isSaving) return; isSaving = true;
       const btn = document.getElementById("btnSaveAllMpp"); btn.disabled = true; btn.textContent = "Menyimpan...";
       try {
-        const rows = state.formasi.map(d => document.getElementById(`opt_${d.kode}`) ? readMppRowInputs(d.kode) : null).filter(Boolean);
+        const rows = (window._admRenderedRows || [])
+          .filter(r => document.getElementById(`opt_${r.rowKey}`))
+          .map(r => readMppRowInputs(r.rowKey, r.kode, r.periode));
         const res = await apiPostAction({ action: "updateMppBulk", actor: "RMK_PUSAT", rows });
         if (!res.ok) return showToast(res.error || "Gagal menyimpan perubahan massal.");
         await syncAdminState(); showToast(`Berhasil menyimpan ${res.updatedCount || rows.length} unit kerja.`);
@@ -402,11 +410,15 @@
       }).join("") : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada pengajuan.</td></tr>`;
 
       const q = (document.getElementById("admSearchUnit").value || "").toLowerCase(), fw = document.getElementById("admFilterWilayah").value, mult = admSortDir === "asc" ? 1 : -1;
-      const fRows = state.formasi.filter(d => (fw === "ALL" || d.wilayah === fw) && (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q)))
+      const fRows = state.formasi
+        .map((d, idx) => ({ ...d, rowKey: makeRowKey(d.kode, d.periode, idx) }))
+        .filter(d => (fw === "ALL" || d.wilayah === fw) && (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q)))
         .sort((a, b) => admSortField === "unit" ? a.unit.localeCompare(b.unit) * mult : a.kode.localeCompare(b.kode) * mult);
+      window._admRenderedRows = fRows;
+
       document.getElementById("admFormasiBody").innerHTML = fRows.map(d => {
         const hcs = (Number(d.organik) || 0) + (Number(d.abdi) || 0);
-        return `<tr class="hover:bg-white/75"><td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td><td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td><td class="px-3 py-2 text-slate-600">${d.wilayah}</td><td class="px-3 py-2 text-right"><input id="opt_${d.kode}" type="number" min="0" value="${d.optimum}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="eff_${d.kode}" type="number" min="0" value="${d.efficiency}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="org_${d.kode}" type="number" min="0" value="${d.organik}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="abd_${d.kode}" type="number" min="0" value="${d.abdi}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right hcs-cell">${hcs}</td><td class="px-3 py-2 text-center"><button onclick="saveSingleMpp('${d.kode}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
+        return `<tr class="hover:bg-white/75"><td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td><td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td><td class="px-3 py-2 text-slate-600">${d.wilayah}</td><td class="px-3 py-2 text-slate-500 whitespace-nowrap">${d.periode || "-"}</td><td class="px-3 py-2 text-right"><input id="opt_${d.rowKey}" type="number" min="0" value="${d.optimum}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="eff_${d.rowKey}" type="number" min="0" value="${d.efficiency}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="org_${d.rowKey}" type="number" min="0" value="${d.organik}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="abd_${d.rowKey}" type="number" min="0" value="${d.abdi}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right hcs-cell">${hcs}</td><td class="px-3 py-2 text-center"><button onclick="saveSingleMpp('${d.rowKey}','${d.kode}','${(d.periode || "").replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
       }).join("");
 
       const logs = state.auditLogs || [];
