@@ -141,6 +141,11 @@
           <span id="periodeText">Periode: Ditutup</span>
         </span>
 
+        <!-- Tombol Refresh Live dari Spreadsheet -->
+        <button id="btnRefreshData" onclick="manualRefresh()" class="text-xs font-semibold bg-white/85 hover:bg-white text-slate-800 border border-white px-3 py-2 rounded-2xl cursor-pointer transition no-print">
+          Refresh Data
+        </button>
+
         <!-- Tombol Aktif Cepat Periode (Khusus RMK Pusat) -->
         <button id="btnQuickPeriode" onclick="quickTogglePeriode()" class="hidden text-xs font-semibold px-3.5 py-2 rounded-2xl border cursor-pointer transition no-print">
           Aktifkan Pengajuan
@@ -456,6 +461,7 @@
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 backdrop-blur-md text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15"></div>
 
   <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzd4doqvgBU75bQ_GUH7kyzsLwJZtlaWQztYNdT231tLBRdCewDyA1w7dGA7a2KOnG5ww/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const SESSION_KEY = "FFC_ACTIVE_ROLE_SESSION";
     const RMK_PIN_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // SHA-256 "123456"
@@ -465,7 +471,6 @@
       RMK_PUSAT: "ALL"
     };
 
-    // 63 Unit Kerja (UNIT-016 SUMBER SARI telah dihapus)
     const RAW_UNITS = [
       ["UNIT-001","BUAH BATU","Wilayah 1",22,23],["UNIT-002","CIANJUR","Wilayah 1",33,32],["UNIT-003","CIMAHI","Wilayah 1",28,27],["UNIT-004","KARAWANG","Wilayah 1",29,30],["UNIT-005","BANDUNG BARAT","Wilayah 1",40,38],["UNIT-006","KABUPATEN SUKABUMI","Wilayah 1",36,32],["UNIT-007","PURWAKARTA","Wilayah 1",25,23],["UNIT-008","TAMAN SARI","Wilayah 1",35,35],["UNIT-009","UTAMA BANDUNG","Wilayah 1",54,50],["UNIT-010","MAJALAYA","Wilayah 1",19,18],["UNIT-011","SOREANG","Wilayah 1",33,33],["UNIT-012","SUBANG","Wilayah 1",31,30],["UNIT-013","SUCI","Wilayah 1",27,25],["UNIT-014","SUKABUMI","Wilayah 1",22,20],["UNIT-015","SUKAJADI","Wilayah 1",18,16],
       ["UNIT-017","BEKASI","Wilayah 2",48,49],["UNIT-018","BOGOR","Wilayah 2",29,29],["UNIT-019","CIBINONG","Wilayah 2",48,50],["UNIT-020","CIKARANG","Wilayah 2",40,40],["UNIT-021","DEPOK","Wilayah 2",38,34],["UNIT-022","GAJAH MADA","Wilayah 2",14,14],["UNIT-023","HASYIM ASHARI","Wilayah 2",10,9],["UNIT-024","KEBAYORAN BARU","Wilayah 2",14,15],["UNIT-025","KHUSUS JAKARTA","Wilayah 2",16,13],["UNIT-026","RASUNA SAID","Wilayah 2",8,7],["UNIT-027","RAWAMANGUN","Wilayah 2",12,14],["UNIT-028","S. PARMAN","Wilayah 2",8,8],["UNIT-029","DAAN MOGOT","Wilayah 2",10,10],
@@ -482,24 +487,9 @@
           organik: idx === 0 ? 4 : Math.max(1, Math.round(optimum * 0.15)),
           abdi: idx === 0 ? 17 : Math.max(0, Math.round(optimum * 0.72))
         })),
-        turnover: [
-          { id: "TRN-01", nip: "202401012", nama: "Rina Marlina", jabatan: "Customer Service (Abdi)", unit: "BUAH BATU", wilayah: "Wilayah 1", kategori: "KONTRAK_HABIS", tanggal: "2026-12-31", status: "OPEN" },
-          { id: "TRN-02", nip: "202401045", nama: "Agus Pratama", jabatan: "Teller (Abdi)", unit: "BUAH BATU", wilayah: "Wilayah 1", kategori: "KONTRAK_HABIS", tanggal: "2026-12-31", status: "OPEN" },
-          { id: "TRN-03", nip: "202402018", nama: "Siti Nurhaliza", jabatan: "Customer Service (Abdi)", unit: "CIANJUR", wilayah: "Wilayah 1", kategori: "KONTRAK_HABIS", tanggal: "2026-12-28", status: "OPEN" },
-          { id: "TRN-04", nip: "202105091", nama: "Dedi Kurniawan", jabatan: "Teller", unit: "BUAH BATU", wilayah: "Wilayah 1", kategori: "RESIGN_LALU", tanggal: "2026-11-27", status: "OPEN" },
-          { id: "TRN-05", nip: "202203104", nama: "Nadia Putri", jabatan: "Customer Service", unit: "BEKASI", wilayah: "Wilayah 2", kategori: "RESIGN_LALU", tanggal: "2026-11-30", status: "OPEN" },
-          { id: "TRN-06", nip: "202404077", nama: "Rizky Saputra", jabatan: "Teller (Abdi)", unit: "DEPOK", wilayah: "Wilayah 2", kategori: "KONTRAK_HABIS", tanggal: "2026-12-31", status: "OPEN" },
-          { id: "TRN-07", nip: "197006011", nama: "Hendra Wijaya", unit: "BUAH BATU", wilayah: "Wilayah 1", kategori: "FL_TO_NONFL", statusPerubahan: "Pensiun", jabatanBaru: "-", tanggal: "2026-12-29", status: "OPEN" },
-          { id: "TRN-08", nip: "201809032", nama: "Maya Sari", unit: "CIANJUR", wilayah: "Wilayah 1", kategori: "FL_TO_NONFL", statusPerubahan: "Mutasi Jabatan", jabatanBaru: "Analis Kredit", tanggal: "2026-12-22", status: "OPEN" },
-          { id: "TRN-09", nip: "201711056", nama: "Budi Santoso", unit: "BEKASI", wilayah: "Wilayah 2", kategori: "FL_TO_NONFL", statusPerubahan: "Mutasi Jabatan", jabatanBaru: "Back Office Ops", tanggal: "2026-12-18", status: "OPEN" }
-        ],
-        pengajuan: [
-          { id: "REQ-202609-001", periode: "2026-09", unit: "BUAH BATU", wilayah: "Wilayah 1", jumlah: 2, proyeksiPsikotes: 6, accAdmin: 5, actor: "HCBP_W1", rincian: "[Replacement] A. Wijaya (Resign) • Memo: 0110/KC-BB/M/2026 [memo_bb_sep.pdf]; [Replacement] B. Sari (Habis kontrak)", status: "Disetujui" },
-          { id: "REQ-202610-001", periode: "2026-10", unit: "DEPOK", wilayah: "Wilayah 2", jumlah: 3, proyeksiPsikotes: 9, accAdmin: 7, actor: "HCBP_W2", rincian: "[Pemenuhan Gap Formasi] 3 orang • Memo: 0204/KC-DPK/M/2026", status: "Disetujui" },
-          { id: "REQ-202612-001", periode: "2026-12", unit: "BUAH BATU", wilayah: "Wilayah 1", jumlah: 1, proyeksiPsikotes: 3, accAdmin: 2, actor: "HCBP_W1", rincian: "[Replacement] Rina Marlina (Habis kontrak) • Memo: 0312/KC-BB/M/2026 [surat_pengajuan.pdf]", status: "Disetujui" },
-          { id: "REQ-202612-002", periode: "2026-12", unit: "CIANJUR", wilayah: "Wilayah 1", jumlah: 2, proyeksiPsikotes: 6, accAdmin: 0, actor: "HCBP_W1", rincian: "[Replacement] Siti Nurhaliza + 1 resign", status: "Menunggu Review" }
-        ],
-        auditLogs: ["2026-12-21 • Inisialisasi state bersama (63 Unit Kerja)"]
+        turnover: [],
+        pengajuan: [],
+        auditLogs: []
       };
     }
 
@@ -518,6 +508,29 @@
     }
 
     function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
+
+    async function apiFetchState() {
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: "GET" });
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          saveState(json.data);
+          return json.data;
+        }
+      } catch (err) {
+        console.warn("Fallback ke localStorage:", err);
+      }
+      return loadState();
+    }
+
+    async function apiPostAction(payload) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
 
     let state = loadState();
     let currentRole = sessionStorage.getItem(SESSION_KEY) || null;
@@ -549,6 +562,22 @@
       return g;
     }
 
+    async function syncAndRender() {
+      if (!currentRole) return;
+      state = await apiFetchState();
+      renderAll();
+    }
+
+    async function manualRefresh() {
+      const btn = document.getElementById("btnRefreshData");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      await syncAndRender();
+      btn.disabled = false;
+      btn.textContent = "Refresh Data";
+      showToast("Data disinkronkan dari Spreadsheet.");
+    }
+
     window.addEventListener("storage", (e) => {
       if (e.key === STORE_KEY) { state = loadState(); if (currentRole) renderAll(); }
     });
@@ -575,21 +604,21 @@
         document.getElementById("gateErrorMsg").classList.add("hidden");
         document.getElementById("gatePinInput").value = "";
         applySessionVisibility();
-        renderAll();
+        await syncAndRender();
         showToast("Masuk sebagai RMK Pusat.");
         return;
       }
       document.getElementById("gateErrorMsg").classList.remove("hidden");
     }
 
-    function enterStandardAccess() {
+    async function enterStandardAccess() {
       currentRole = STANDARD_HCBP_ROLE;
       sessionStorage.setItem(SESSION_KEY, currentRole);
       document.getElementById("gateErrorMsg").classList.add("hidden");
       document.getElementById("gatePinInput").value = "";
       document.getElementById("filterWilayahScope").value = "ALL";
       applySessionVisibility();
-      renderAll();
+      await syncAndRender();
     }
 
     function lockSession() {
@@ -600,15 +629,28 @@
       applySessionVisibility();
     }
 
-    function quickTogglePeriode() {
+    async function quickTogglePeriode() {
       if (currentRole !== "RMK_PUSAT") return;
-      const fresh = loadState();
-      fresh.config.periodeDibuka = !fresh.config.periodeDibuka;
-      fresh.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [RMK_PUSAT] Toggle cepat periode -> ${fresh.config.periodeDibuka ? "DIBUKA" : "DITUTUP"}`);
-      saveState(fresh);
-      state = fresh;
-      renderAll();
-      showToast(fresh.config.periodeDibuka ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
+      const btnQuick = document.getElementById("btnQuickPeriode");
+      btnQuick.disabled = true;
+      try {
+        const nextVal = !state.config.periodeDibuka;
+        const apiRes = await apiPostAction({
+          action: "togglePeriode",
+          actor: currentRole,
+          periodeDibuka: nextVal
+        });
+        if (!apiRes.ok) {
+          showToast(apiRes.error || "Gagal mengubah periode.");
+        } else {
+          await syncAndRender();
+          showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
+        }
+      } catch {
+        showToast("Gagal menghubungi Spreadsheet.");
+      } finally {
+        btnQuick.disabled = false;
+      }
     }
 
     function toggleSort(field) {
@@ -835,7 +877,6 @@
 
     function renderAll() {
       if (!currentRole) return;
-      state = loadState();
       const isRmk = currentRole === "RMK_PUSAT";
 
       document.getElementById("btnQuickPeriode").classList.toggle("hidden", !isRmk);
@@ -843,8 +884,8 @@
       document.getElementById("filterWilayahScope").classList.toggle("hidden", !isRmk);
 
       const scope = getScopedWilayahFilter();
-      const mode = state.config.mppAcuan;
-      const open = state.config.periodeDibuka;
+      const mode = state.config.mppAcuan || "optimum";
+      const open = Boolean(state.config.periodeDibuka);
       const posisi = document.getElementById("filterPosisiData").value;
       const tarif = Number(state.config.tarifPsikotes) || 460650;
 
@@ -881,7 +922,6 @@
       const totalGap = totalHcs - totalTarget;
 
       const totalProyeksiScope = scopedReq.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
-      const totalAccScope = scopedReq.reduce((s, r) => s + (Number(r.accAdmin) || 0), 0);
       const totalBiayaScope = totalProyeksiScope * tarif;
 
       document.getElementById("kpiTargetLabel").textContent = `MPP Acuan (${mode === "efficiency" ? "Efficiency" : "Optimum"})`;
@@ -1129,8 +1169,8 @@
       }
     }
 
-    function openModalPengajuanUnit(unitName) {
-      state = loadState();
+    async function openModalPengajuanUnit(unitName) {
+      state = await apiFetchState();
       if (!state.config.periodeDibuka) return showToast("Periode pengajuan telah ditutup.");
       const isRmk = currentRole === "RMK_PUSAT";
       const found = state.formasi.find(d => d.unit === unitName && (isRmk || d.wilayah === ROLE_WILAYAH[currentRole]));
@@ -1170,7 +1210,7 @@
 
     function closeModalPengajuan() { document.getElementById("modalPengajuan").classList.add("hidden"); }
 
-    function submitPengajuan(e) {
+    async function submitPengajuan(e) {
       e.preventDefault();
       if (isSubmitting) return;
       const rows = Array.from(document.querySelectorAll("#candidateRowsContainer .candidate-row"));
@@ -1179,70 +1219,52 @@
       const btn = document.getElementById("btnSubmitReq");
       isSubmitting = true;
       btn.disabled = true;
-      btn.textContent = "Memverifikasi duplikasi...";
+      btn.textContent = "Menyimpan ke Spreadsheet...";
 
-      setTimeout(() => {
-        const fresh = loadState();
-        if (!fresh.config.periodeDibuka) {
-          isSubmitting = false; btn.disabled = false; btn.textContent = "Kirim Pengajuan";
-          return showToast("Gagal: Periode baru saja ditutup.");
-        }
-
-        const konflik = [];
-        rows.forEach(r => {
-          const tid = r.dataset.trnId;
-          if (tid) {
-            const trn = fresh.turnover.find(t => t.id === tid);
-            if (trn && trn.status !== "OPEN") konflik.push(`${trn.nama} (${trn.nip})`);
-          }
-        });
-
-        if (konflik.length) {
-          isSubmitting = false; btn.disabled = false; btn.textContent = "Kirim Pengajuan";
-          return showToast(`Duplikasi dicegah! Sudah diajukan pengguna lain: ${konflik.join(", ")}`);
-        }
-
+      try {
         const unitName = document.getElementById("reqUnitHidden").value;
-        const unitObj = fresh.formasi.find(d => d.unit === unitName);
+        const unitObj = state.formasi.find(d => d.unit === unitName);
         const periode = document.getElementById("reqPeriode").value;
+        const trnIds = rows.map(r => r.dataset.trnId).filter(Boolean);
+
         const items = rows.map(row => {
-          const tid = row.dataset.trnId;
-          if (tid) {
-            const trn = fresh.turnover.find(t => t.id === tid);
-            if (trn) trn.status = "DIAJUKAN";
-          }
           const fi = row.querySelector(".row-dokumen");
           const doc = fi && fi.files && fi.files[0] ? fi.files[0].name : "";
           const memo = row.querySelector(".row-no-memo").value.trim();
           return `[${row.querySelector(".row-jenis").value}] ${row.querySelector(".row-nama").value.trim()} (${row.querySelector(".row-alasan").value.trim()})${memo ? " • Memo: " + memo : ""}${doc ? " [" + doc + "]" : ""}`;
         });
 
-        const refId = `REQ-${periode.replace("-", "")}-${String(Date.now()).slice(-4)}`;
-        fresh.pengajuan.unshift({
-          id: refId,
+        const apiRes = await apiPostAction({
+          action: "submitPengajuan",
+          actor: currentRole,
           periode,
           unit: unitName,
           wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole],
           jumlah: items.length,
-          proyeksiPsikotes: items.length * 3,
-          accAdmin: 0,
-          actor: currentRole,
           rincian: items.join("; "),
-          status: "Menunggu Review"
+          trnIds
         });
-        fresh.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [${currentRole}] Submit ${refId} (${unitName}, ${items.length} org)`);
-        saveState(fresh);
 
-        isSubmitting = false; btn.disabled = false; btn.textContent = "Kirim Pengajuan";
+        if (!apiRes.ok) {
+          showToast(apiRes.error || "Gagal menyimpan ke Spreadsheet.");
+          return;
+        }
+
         closeModalPengajuan();
         switchTab("pengajuan");
-        renderAll();
-        showToast(`Pengajuan ${refId} berhasil tersimpan.`);
-      }, 220);
+        await syncAndRender();
+        showToast(`Pengajuan ${apiRes.id} berhasil tersimpan di Spreadsheet.`);
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = "Kirim Pengajuan";
+      }
     }
 
     applySessionVisibility();
-    if (currentRole) renderAll();
+    syncAndRender();
   </script>
 </body>
 </html>
