@@ -9,17 +9,13 @@
     :root {
       --glass-bg: rgba(255, 255, 255, 0.74);
       --glass-border: rgba(255, 255, 255, 0.88);
-      --ink: #0f172a;
-      --accent-3d: linear-gradient(145deg, #1d5b8a 0%, #0f3d5e 100%);
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
       font-variant-numeric: tabular-nums;
       background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 38%),
-        radial-gradient(circle at 88% 14%, rgba(251, 146, 60, 0.22), transparent 40%),
-        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.16), transparent 45%),
+        radial-gradient(circle at 10% 12%, rgba(56, 189, 248, 0.2), transparent 38%),
+        radial-gradient(circle at 90% 15%, rgba(251, 146, 60, 0.2), transparent 40%),
         linear-gradient(180deg, #eef2f7 0%, #e7ecf3 100%);
       background-attachment: fixed;
     }
@@ -32,290 +28,298 @@
       border-radius: 22px;
     }
     .btn-3d-navy {
-      background: var(--accent-3d);
-      box-shadow: 0 6px 16px -4px rgba(15, 61, 94, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      background: linear-gradient(145deg, #1d5b8a 0%, #0f3d5e 100%);
+      box-shadow: 0 6px 16px -4px rgba(15, 61, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
-    .btn-3d-navy:hover { transform: translateY(-1px); }
     .badge-3d-orange {
       background: linear-gradient(145deg, #fb923c 0%, #ea580c 100%);
-      box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
+    .hcs-head {
+      background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%) !important;
+      color: #9a3412 !important;
+      border-left: 2px solid #f97316;
+      border-right: 2px solid #f97316;
+      font-weight: 800 !important;
+    }
+    .hcs-cell {
+      background: linear-gradient(180deg, rgba(255, 247, 237, 0.95) 0%, rgba(255, 237, 213, 0.95) 100%);
+      color: #c2410c !important;
+      font-weight: 800 !important;
+      border-left: 2px solid #fb923c;
+      border-right: 2px solid #fb923c;
+    }
+    .sort-btn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+    .sort-icon { font-size: 10px; opacity: 0.45; }
+    .sort-active .sort-icon { opacity: 1; color: #0f3d5e; }
   </style>
 </head>
 <body class="min-h-screen pb-12">
 
-  <!-- Gate PIN Admin -->
-  <div id="adminAuthGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-xl">
-    <div class="ios-glass w-full max-w-sm p-6 space-y-5 shadow-2xl">
+  <!-- Gerbang PIN Admin -->
+  <div id="adminLockScreen" class="max-w-md mx-auto mt-16 px-4">
+    <div class="ios-glass p-6 space-y-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl badge-3d-orange text-white flex items-center justify-center font-extrabold text-xs">ADM</div>
+        <div class="w-10 h-10 rounded-2xl badge-3d-orange text-white flex items-center justify-center font-extrabold text-xs">FFC</div>
         <div>
-          <h1 class="text-base font-bold text-slate-900">Portal Admin</h1>
-          <p class="text-[11px] text-slate-500">Verifikasi PIN akses pusat</p>
+          <h1 class="text-base font-bold text-slate-900">Portal Admin RMK Pusat</h1>
+          <p class="text-xs text-slate-500">Verifikasi PIN khusus pengelolaan formasi & review</p>
         </div>
       </div>
 
-      <form onsubmit="handleAdminPinLogin(event)" class="space-y-3 text-xs">
+      <form onsubmit="unlockAdmin(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold text-slate-700 mb-1.5">PIN Akses</label>
-          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" class="w-full bg-white/90 border border-slate-200 rounded-xl px-3.5 py-2.5 text-center tracking-[0.45em] font-mono text-base font-bold outline-none focus:ring-2 focus:ring-sky-600/30" />
-          <p id="adminPinError" class="hidden text-[11px] text-rose-700 font-medium mt-1.5">PIN tidak valid.</p>
+          <label class="block font-semibold text-slate-700 mb-1">PIN Admin (RMK Pusat)</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full bg-white/85 border border-white rounded-xl px-3 py-2.5 text-center tracking-[0.45em] font-mono text-base outline-none focus:ring-2 focus:ring-sky-500/30" />
+          <p id="adminPinError" class="hidden text-rose-700 font-medium mt-1">PIN tidak valid.</p>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">
-          Buka Portal Admin
-        </button>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white/80 border border-white text-slate-700 font-semibold">← Kembali</a>
+          <button type="submit" class="px-5 py-2 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">Buka Portal Admin</button>
+        </div>
       </form>
-
-      <div class="pt-3 border-t border-white/70 text-center">
-        <a href="index.html" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← Kembali ke Index</a>
-      </div>
     </div>
   </div>
 
-  <!-- Header -->
-  <header id="adminHeader" class="hidden sticky top-0 z-30 bg-white/65 backdrop-blur-xl border-b border-white/80 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)]">
-    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl badge-3d-orange text-white flex items-center justify-center font-extrabold text-xs">ADM</div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Portal Admin — Fulfillment Center</h1>
-          <p class="text-[11px] text-slate-600">Review Pengajuan, Manpower Planning (63 Unit), Tarif & Audit Trail</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnAdminPeriode" onclick="togglePeriodeAdmin()" class="text-xs font-semibold px-3.5 py-2 rounded-2xl border cursor-pointer transition"></button>
-        <a href="index.html" class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-2xl transition">← Index</a>
-        <button onclick="lockAdmin()" class="text-xs font-semibold bg-white/85 hover:bg-white text-slate-800 border border-white px-3.5 py-2 rounded-2xl cursor-pointer">Kunci</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="adminMain" class="hidden max-w-[1380px] mx-auto px-4 sm:px-6 mt-5 space-y-4">
-
-    <!-- KPI Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="ios-glass p-4">
-        <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total MPP Acuan</p>
-        <p id="admKpiMpp" class="text-2xl font-extrabold mt-1 text-slate-900">0</p>
-        <p id="admKpiAcuanSub" class="text-[11px] text-slate-500 mt-0.5">63 Unit Kerja</p>
-      </div>
-      <div class="ios-glass p-4">
-        <p class="text-[11px] uppercase tracking-wider text-orange-900 font-semibold">Eksisting HCS</p>
-        <p id="admKpiHcs" class="text-2xl font-extrabold mt-1 text-orange-700">0</p>
-        <p id="admKpiHcsSub" class="text-[11px] text-orange-800/80 mt-0.5">Org: 0 • Abdi: 0</p>
-      </div>
-      <div class="ios-glass p-4">
-        <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Pengajuan Pending</p>
-        <p id="admKpiPending" class="text-2xl font-extrabold mt-1 text-amber-700">0</p>
-        <p id="admKpiTotalReq" class="text-[11px] text-slate-500 mt-0.5">Total 0 pengajuan</p>
-      </div>
-      <div class="ios-glass p-4">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-900 font-semibold">Estimasi ACC Admin</p>
-        <p id="admKpiBiayaAcc" class="text-lg font-extrabold mt-1.5 text-emerald-800">Rp 0</p>
-        <p id="admKpiTarifInfo" class="text-[11px] text-emerald-700 mt-0.5">Tarif: Rp 460.650</p>
-      </div>
-    </section>
-
-    <!-- Tabs -->
-    <div class="flex flex-wrap items-center gap-1.5 ios-glass p-1.5 rounded-2xl w-fit">
-      <button id="admTabBtnMpp" onclick="switchAdminTab('mpp')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">
-        Manpower Planning (MPP)
-      </button>
-      <button id="admTabBtnReview" onclick="switchAdminTab('review')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
-        Review Pengajuan
-      </button>
-      <button id="admTabBtnConfig" onclick="switchAdminTab('config')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
-        Konfigurasi & Audit Trail
-      </button>
-    </div>
-
-    <!-- Tab 1: Update Manpower Planning Unit Kerja -->
-    <section id="admTabMpp" class="ios-glass overflow-hidden">
-      <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Update Manpower Planning Unit Kerja</h2>
-          <p class="text-xs text-slate-500">Ubah MPP Optimum, MPP Efficiency, Organik, dan Abdi bjb per unit — langsung tersinkron ke Index</p>
+  <!-- Workspace Admin -->
+  <div id="adminWorkspace" class="hidden">
+    <header class="sticky top-0 z-30 bg-white/65 backdrop-blur-xl border-b border-white/80 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)]">
+      <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl badge-3d-orange text-white flex items-center justify-center font-extrabold text-xs">FFC</div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900">Portal Admin — RMK Pusat</h1>
+            <p class="text-[11px] text-slate-600">Kontrol Periode, Master Formasi (63 Unit), Tarif Psikotes & Review Pengajuan</p>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="mppSearch" type="text" oninput="renderMppTable()" placeholder="Cari unit / kode..." class="text-xs bg-white/85 border border-white rounded-xl px-3 py-2 w-48 outline-none" />
-          <select id="mppWilayahFilter" onchange="renderMppTable()" class="text-xs font-medium bg-white/85 border border-white rounded-xl px-3 py-2 outline-none cursor-pointer">
-            <option value="ALL">Semua Wilayah</option>
-            <option value="Wilayah 1">Wilayah 1</option>
-            <option value="Wilayah 2">Wilayah 2</option>
-            <option value="Wilayah 3">Wilayah 3</option>
-            <option value="Wilayah 4">Wilayah 4</option>
-            <option value="Wilayah 5">Wilayah 5</option>
-          </select>
-          <button onclick="saveAllMppChanges()" class="text-xs font-semibold btn-3d-navy text-white px-3.5 py-2 rounded-xl cursor-pointer">
-            Simpan Semua Perubahan
+          <button id="btnAdminRefresh" onclick="manualAdminRefresh()" class="text-xs font-semibold bg-white/85 hover:bg-white text-slate-800 border border-white px-3 py-2 rounded-2xl cursor-pointer transition">
+            Refresh Data
           </button>
-          <button onclick="openBulkMppModal()" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl cursor-pointer">
-            Import CSV/TSV
+          <a href="index.html" class="text-xs font-semibold bg-white/85 hover:bg-white text-slate-800 border border-white px-3.5 py-2 rounded-2xl">← Dashboard Utama</a>
+          <button onclick="lockAdmin()" class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-2xl cursor-pointer">Kunci</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1360px] mx-auto px-4 sm:px-6 mt-5 space-y-4">
+
+      <!-- Kontrol Periode & Konfigurasi -->
+      <section class="ios-glass p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+        <div class="flex items-center justify-between gap-3 bg-white/65 border border-white rounded-2xl p-3.5">
+          <div>
+            <p class="text-xs font-bold text-slate-900">Status Periode Pengajuan</p>
+            <p id="adminPeriodeDesc" class="text-[11px] text-slate-500">Ditutup — HCBP tidak dapat submit</p>
+          </div>
+          <button id="btnTogglePeriodeAdmin" onclick="togglePeriodeAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">
+            Aktifkan
           </button>
-          <button onclick="resetMppDefault()" class="text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 border border-rose-300/70 px-3 py-2 rounded-xl cursor-pointer">
-            Reset Default
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 bg-white/65 border border-white rounded-2xl p-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700">Acuan MPP</label>
+            <select id="cfgMppAcuan" class="mt-0.5 text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none">
+              <option value="optimum">MPP Optimum</option>
+              <option value="efficiency">MPP Efficiency</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700">Tarif Psikotes (Rp)</label>
+            <input id="cfgTarifPsikotes" type="number" min="0" step="50" class="mt-0.5 w-32 text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" />
+          </div>
+          <button id="btnSaveConfigAdmin" onclick="saveConfigAdmin()" class="mt-4 px-3.5 py-1.5 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
+            Simpan
           </button>
         </div>
-      </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-white/65 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
-              <th class="px-3 py-3 font-semibold">Kode</th>
-              <th class="px-3 py-3 font-semibold">Unit Kerja</th>
-              <th class="px-3 py-3 font-semibold">Wilayah</th>
-              <th class="px-3 py-3 font-semibold text-right">MPP Optimum</th>
-              <th class="px-3 py-3 font-semibold text-right">MPP Efficiency</th>
-              <th class="px-3 py-3 font-semibold text-right">Organik</th>
-              <th class="px-3 py-3 font-semibold text-right">Abdi bjb</th>
-              <th class="px-3 py-3 font-semibold text-right">Total HCS</th>
-              <th class="px-3 py-3 font-semibold text-right">Gap (Acuan)</th>
-              <th class="px-3 py-3 font-semibold text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="mppTableBody" class="divide-y divide-slate-200/50 text-xs bg-white/45"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-white/65 border border-white rounded-2xl p-3">
+            <p class="text-[10px] uppercase text-slate-500 font-semibold">Total Proyeksi (1:3)</p>
+            <p id="adminSumProyeksi" class="text-base font-extrabold text-indigo-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white/65 border border-white rounded-2xl p-3">
+            <p class="text-[10px] uppercase text-slate-500 font-semibold">Total ACC Admin</p>
+            <p id="adminSumAcc" class="text-base font-extrabold text-teal-800 mt-0.5">0</p>
+          </div>
+        </div>
+      </section>
 
-    <!-- Tab 2: Review Pengajuan -->
-    <section id="admTabReview" class="ios-glass overflow-hidden hidden">
-      <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Review & ACC Admin Pengajuan</h2>
-          <p class="text-xs text-slate-500">Tetapkan kuota ACC Admin dan status persetujuan per pengajuan</p>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-white/65 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
-              <th class="px-3 py-3 font-semibold">ID Ref</th>
-              <th class="px-3 py-3 font-semibold">Periode</th>
-              <th class="px-3 py-3 font-semibold">Unit / Wilayah</th>
-              <th class="px-3 py-3 font-semibold text-center">Jml</th>
-              <th class="px-3 py-3 font-semibold text-center">Proyeksi (1:3)</th>
-              <th class="px-3 py-3 font-semibold text-center">ACC Admin</th>
-              <th class="px-3 py-3 font-semibold">Rincian</th>
-              <th class="px-3 py-3 font-semibold text-center">Status</th>
-              <th class="px-3 py-3 font-semibold text-center">Simpan</th>
-            </tr>
-          </thead>
-          <tbody id="reviewTableBody" class="divide-y divide-slate-200/50 text-xs bg-white/45"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Tab 3: Konfigurasi & Audit Trail -->
-    <section id="admTabConfig" class="grid grid-cols-1 lg:grid-cols-2 gap-4 hidden">
-      <div class="ios-glass p-5 space-y-4 text-xs">
-        <h2 class="text-sm font-bold text-slate-900">Pengaturan Sistem</h2>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Acuan MPP</label>
-          <select id="cfgMppAcuan" class="w-full bg-white/85 border border-white rounded-xl px-3 py-2 outline-none">
-            <option value="optimum">MPP Optimum</option>
-            <option value="efficiency">MPP Efficiency</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Tarif Psikotes per Kandidat (Rp)</label>
-          <input id="cfgTarif" type="number" min="0" step="50" class="w-full bg-white/85 border border-white rounded-xl px-3 py-2 outline-none" />
-        </div>
-        <button onclick="saveConfigAdmin()" class="px-4 py-2 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">
-          Simpan Konfigurasi
+      <!-- Tabs Admin -->
+      <div class="flex flex-wrap items-center gap-1.5 ios-glass p-1.5 rounded-2xl w-fit">
+        <button id="admTabBtnReview" onclick="switchAdminTab('review')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">
+          Review Pengajuan
+        </button>
+        <button id="admTabBtnFormasi" onclick="switchAdminTab('formasi')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+          Master Formasi (Edit MPP & HCS)
+        </button>
+        <button id="admTabBtnAudit" onclick="switchAdminTab('audit')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+          Audit Log
         </button>
       </div>
 
-      <div class="ios-glass p-5 space-y-3 text-xs">
-        <h2 class="text-sm font-bold text-slate-900">Audit Trail</h2>
-        <div id="auditLogList" class="space-y-1.5 max-h-72 overflow-y-auto font-mono text-[11px] text-slate-700 bg-white/60 rounded-2xl p-3 border border-white"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal Bulk Import CSV/TSV MPP -->
-  <div id="modalBulkMpp" class="fixed inset-0 z-50 hidden bg-slate-950/35 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="ios-glass w-full max-w-2xl p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-white/70 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Import Bulk Manpower Planning</h3>
-          <p class="text-[11px] text-slate-500">Format per baris (CSV/TSV): <code>KODE,OPTIMUM,EFFICIENCY,ORGANIK,ABDI</code></p>
+      <!-- Tab Review Pengajuan -->
+      <section id="admTabReview" class="ios-glass overflow-hidden">
+        <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Review & ACC Pengajuan</h2>
+            <p class="text-xs text-slate-500">Tetapkan jumlah ACC Admin (kandidat psikotes) dan status persetujuan</p>
+          </div>
+          <select id="admFilterStatus" onchange="renderAdminAll()" class="text-xs bg-white/85 border border-white rounded-xl px-3 py-2 outline-none">
+            <option value="ALL">Semua Status</option>
+            <option value="Menunggu Review">Menunggu Review</option>
+            <option value="Disetujui">Disetujui</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
         </div>
-        <button onclick="closeBulkMppModal()" class="text-slate-500 hover:text-slate-800 text-lg cursor-pointer">×</button>
-      </div>
-      <textarea id="bulkMppText" rows="8" placeholder="UNIT-001,24,25,5,18
-UNIT-002,34,33,6,27" class="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-xs font-mono outline-none"></textarea>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeBulkMppModal()" class="px-4 py-2 rounded-xl bg-white/80 border border-white text-xs font-semibold cursor-pointer">Batal</button>
-        <button onclick="applyBulkMpp()" class="px-4 py-2 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">Terapkan ke MPP</button>
-      </div>
-    </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-white/60 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
+                <th class="px-3 py-3 font-semibold">ID Ref</th>
+                <th class="px-3 py-3 font-semibold">Periode</th>
+                <th class="px-3 py-3 font-semibold">Unit Kerja</th>
+                <th class="px-3 py-3 font-semibold text-center">Jml</th>
+                <th class="px-3 py-3 font-semibold text-center">Proyeksi (1:3)</th>
+                <th class="px-3 py-3 font-semibold text-center">ACC Admin</th>
+                <th class="px-3 py-3 font-semibold">Rincian</th>
+                <th class="px-3 py-3 font-semibold text-center">Status</th>
+                <th class="px-3 py-3 font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admReviewBody" class="divide-y divide-slate-200/50 text-xs bg-white/40"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab Master Formasi -->
+      <section id="admTabFormasi" class="ios-glass overflow-hidden hidden">
+        <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="admSearchUnit" type="text" oninput="renderAdminAll()" placeholder="Cari unit / kode..." class="text-xs bg-white/85 border border-white rounded-xl px-3 py-2 w-52 outline-none" />
+            <select id="admFilterWilayah" onchange="renderAdminAll()" class="text-xs bg-white/85 border border-white rounded-xl px-3 py-2 outline-none">
+              <option value="ALL">Semua Wilayah</option>
+              <option value="Wilayah 1">Wilayah 1</option>
+              <option value="Wilayah 2">Wilayah 2</option>
+              <option value="Wilayah 3">Wilayah 3</option>
+              <option value="Wilayah 4">Wilayah 4</option>
+              <option value="Wilayah 5">Wilayah 5</option>
+            </select>
+          </div>
+          <button id="btnSaveAllMpp" onclick="saveAllMppChanges()" class="px-4 py-2 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
+            Simpan Semua Perubahan Formasi
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-white/60 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
+                <th class="px-3 py-3 font-semibold">
+                  <button type="button" onclick="toggleAdmSort('kode')" class="sort-btn uppercase">Kode <span id="admSortIcon_kode" class="sort-icon">↕</span></button>
+                </th>
+                <th class="px-3 py-3 font-semibold">
+                  <button type="button" onclick="toggleAdmSort('unit')" class="sort-btn uppercase">Unit Kerja <span id="admSortIcon_unit" class="sort-icon">↕</span></button>
+                </th>
+                <th class="px-3 py-3 font-semibold">Wilayah</th>
+                <th class="px-3 py-3 font-semibold text-right">MPP Optimum</th>
+                <th class="px-3 py-3 font-semibold text-right">MPP Efficiency</th>
+                <th class="px-3 py-3 font-semibold text-right">Organik</th>
+                <th class="px-3 py-3 font-semibold text-right">Abdi bjb</th>
+                <th class="px-3 py-3 font-semibold text-right hcs-head">Eksisting HCS</th>
+                <th class="px-3 py-3 font-semibold text-center">Simpan</th>
+              </tr>
+            </thead>
+            <tbody id="admFormasiBody" class="divide-y divide-slate-200/50 text-xs bg-white/40"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab Audit Log -->
+      <section id="admTabAudit" class="ios-glass p-4 hidden">
+        <h2 class="text-sm font-bold text-slate-900 mb-3">Audit Log Aktivitas</h2>
+        <div id="admAuditList" class="space-y-1.5 text-xs font-mono text-slate-700"></div>
+      </section>
+
+    </main>
   </div>
 
-  <!-- Toast -->
-  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 backdrop-blur-md text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15"></div>
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl"></div>
 
   <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzd4doqvgBU75bQ_GUH7kyzsLwJZtlaWQztYNdT231tLBRdCewDyA1w7dGA7a2KOnG5ww/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
-    const SESSION_KEY = "FFC_ACTIVE_ROLE_SESSION";
-    const RMK_PIN_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // SHA-256 "123456"
-
-    const RAW_UNITS = [
-      ["UNIT-001","BUAH BATU","Wilayah 1",22,23],["UNIT-002","CIANJUR","Wilayah 1",33,32],["UNIT-003","CIMAHI","Wilayah 1",28,27],["UNIT-004","KARAWANG","Wilayah 1",29,30],["UNIT-005","BANDUNG BARAT","Wilayah 1",40,38],["UNIT-006","KABUPATEN SUKABUMI","Wilayah 1",36,32],["UNIT-007","PURWAKARTA","Wilayah 1",25,23],["UNIT-008","TAMAN SARI","Wilayah 1",35,35],["UNIT-009","UTAMA BANDUNG","Wilayah 1",54,50],["UNIT-010","MAJALAYA","Wilayah 1",19,18],["UNIT-011","SOREANG","Wilayah 1",33,33],["UNIT-012","SUBANG","Wilayah 1",31,30],["UNIT-013","SUCI","Wilayah 1",27,25],["UNIT-014","SUKABUMI","Wilayah 1",22,20],["UNIT-015","SUKAJADI","Wilayah 1",18,16],
-      ["UNIT-017","BEKASI","Wilayah 2",48,49],["UNIT-018","BOGOR","Wilayah 2",29,29],["UNIT-019","CIBINONG","Wilayah 2",48,50],["UNIT-020","CIKARANG","Wilayah 2",40,40],["UNIT-021","DEPOK","Wilayah 2",38,34],["UNIT-022","GAJAH MADA","Wilayah 2",14,14],["UNIT-023","HASYIM ASHARI","Wilayah 2",10,9],["UNIT-024","KEBAYORAN BARU","Wilayah 2",14,15],["UNIT-025","KHUSUS JAKARTA","Wilayah 2",16,13],["UNIT-026","RASUNA SAID","Wilayah 2",8,7],["UNIT-027","RAWAMANGUN","Wilayah 2",12,14],["UNIT-028","S. PARMAN","Wilayah 2",8,8],["UNIT-029","DAAN MOGOT","Wilayah 2",10,10],
-      ["UNIT-030","BANJAR","Wilayah 3",13,13],["UNIT-031","CIAMIS","Wilayah 3",32,31],["UNIT-032","CIREBON","Wilayah 3",29,27],["UNIT-033","GARUT","Wilayah 3",39,40],["UNIT-034","INDRAMAYU","Wilayah 3",26,27],["UNIT-035","KUNINGAN","Wilayah 3",25,27],["UNIT-036","PANGANDARAN","Wilayah 3",13,10],["UNIT-037","PATROL","Wilayah 3",16,14],["UNIT-038","SUMBER","Wilayah 3",32,35],["UNIT-039","SUMEDANG","Wilayah 3",33,29],["UNIT-040","TASIKMALAYA","Wilayah 3",26,26],["UNIT-041","MAJALENGKA","Wilayah 3",34,32],["UNIT-042","KABUPATEN TASIKMALAYA","Wilayah 3",29,30],["UNIT-043","TEGAL","Wilayah 3",12,10],["UNIT-044","JATINANGOR","Wilayah 1",12,8],
-      ["UNIT-045","KABUPATEN TANGERANG","Wilayah 4",29,29],["UNIT-046","BANDAR LAMPUNG","Wilayah 4",10,11],["UNIT-047","CILEGON","Wilayah 4",20,18],["UNIT-048","KHUSUS BANTEN","Wilayah 4",38,34],["UNIT-049","PANDEGLANG","Wilayah 4",14,14],["UNIT-050","RANGKASBITUNG","Wilayah 4",21,19],["UNIT-051","TANGERANG","Wilayah 4",36,32],["UNIT-052","TANGERANG SELATAN","Wilayah 4",30,29],["UNIT-053","LABUAN","Wilayah 4",14,14],["UNIT-054","BATAM","Wilayah 4",7,7],["UNIT-055","PALEMBANG","Wilayah 4",6,9],["UNIT-056","PEKANBARU","Wilayah 4",4,4],["UNIT-057","MEDAN","Wilayah 4",8,7],
-      ["UNIT-058","BALIKPAPAN","Wilayah 5",6,5],["UNIT-059","BANJARMASIN","Wilayah 5",6,5],["UNIT-060","DENPASAR","Wilayah 5",6,5],["UNIT-061","MAKASSAR","Wilayah 5",7,6],["UNIT-062","SURABAYA","Wilayah 5",23,26],["UNIT-063","SURAKARTA","Wilayah 5",12,12],["UNIT-064","SEMARANG","Wilayah 5",11,10]
-    ];
-
-    function buildDefaultFormasi() {
-      return RAW_UNITS.map(([kode, unit, wilayah, optimum, efficiency], idx) => ({
-        kode, unit, wilayah, optimum, efficiency,
-        organik: idx === 0 ? 4 : Math.max(1, Math.round(optimum * 0.15)),
-        abdi: idx === 0 ? 17 : Math.max(0, Math.round(optimum * 0.72))
-      }));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: buildDefaultFormasi(), turnover: [], pengajuan: [], auditLogs: [] };
-        return JSON.parse(raw);
-      } catch {
-        return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: buildDefaultFormasi(), turnover: [], pengajuan: [], auditLogs: [] };
-      }
-    }
-
-    function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
-    function formatRupiah(n) { return "Rp " + (Number(n) || 0).toLocaleString("id-ID"); }
-
-    function showToast(msg) {
-      const t = document.getElementById("toastMsg");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.add("hidden"), 3000);
-    }
+    const ADMIN_UNLOCK_KEY = "FFC_ADMIN_UNLOCKED";
+    const RMK_PIN_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
 
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    let state = loadState();
-    let isAdminUnlocked = sessionStorage.getItem(SESSION_KEY) === "RMK_PUSAT";
-
-    function applyAdminGate() {
-      document.getElementById("adminAuthGate").classList.toggle("hidden", isAdminUnlocked);
-      document.getElementById("adminHeader").classList.toggle("hidden", !isAdminUnlocked);
-      document.getElementById("adminMain").classList.toggle("hidden", !isAdminUnlocked);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] };
+      } catch {
+        return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] };
+      }
     }
 
-    async function handleAdminPinLogin(e) {
+    function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
+
+    async function apiFetchState() {
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: "GET" });
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          saveState(json.data);
+          return json.data;
+        }
+      } catch (err) {
+        console.warn("Fallback ke localStorage:", err);
+      }
+      return loadState();
+    }
+
+    async function apiPostAction(payload) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    let state = loadState();
+    let admSortField = "kode";
+    let admSortDir = "asc";
+    let isSaving = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    async function syncAdminState() {
+      state = await apiFetchState();
+      renderAdminAll();
+    }
+
+    async function manualAdminRefresh() {
+      const btn = document.getElementById("btnAdminRefresh");
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      await syncAdminState();
+      btn.disabled = false;
+      btn.textContent = "Refresh Data";
+      showToast("Data disinkronkan dari Spreadsheet.");
+    }
+
+    async function unlockAdmin(e) {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
       const hash = await sha256Hex(pin);
@@ -323,23 +327,22 @@ UNIT-002,34,33,6,27" class="w-full bg-white/90 border border-slate-200 rounded-x
         document.getElementById("adminPinError").classList.remove("hidden");
         return;
       }
-      isAdminUnlocked = true;
-      sessionStorage.setItem(SESSION_KEY, "RMK_PUSAT");
+      sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
       document.getElementById("adminPinError").classList.add("hidden");
-      document.getElementById("adminPinInput").value = "";
-      applyAdminGate();
-      renderAdminAll();
-      showToast("Portal Admin terbuka.");
+      document.getElementById("adminLockScreen").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      await syncAdminState();
     }
 
     function lockAdmin() {
-      isAdminUnlocked = false;
-      sessionStorage.removeItem(SESSION_KEY);
-      applyAdminGate();
+      sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      document.getElementById("adminLockScreen").classList.remove("hidden");
     }
 
     function switchAdminTab(tab) {
-      ["mpp", "review", "config"].forEach(t => {
+      ["review", "formasi", "audit"].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
         document.getElementById("admTab" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("admTabBtn" + cap).className = t === tab
@@ -348,209 +351,223 @@ UNIT-002,34,33,6,27" class="w-full bg-white/90 border border-slate-200 rounded-x
       });
     }
 
-    function togglePeriodeAdmin() {
-      state = loadState();
-      state.config.periodeDibuka = !state.config.periodeDibuka;
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Periode -> ${state.config.periodeDibuka ? "DIBUKA" : "DITUTUP"}`);
-      saveState(state);
+    function toggleAdmSort(field) {
+      if (admSortField === field) admSortDir = admSortDir === "asc" ? "desc" : "asc";
+      else { admSortField = field; admSortDir = "asc"; }
       renderAdminAll();
-      showToast(state.config.periodeDibuka ? "Periode dibuka." : "Periode ditutup.");
     }
 
-    function readRowInputs(kode) {
-      const opt = Math.max(0, Number(document.querySelector(`.mpp-opt[data-kode="${kode}"]`)?.value) || 0);
-      const eff = Math.max(0, Number(document.querySelector(`.mpp-eff[data-kode="${kode}"]`)?.value) || 0);
-      const org = Math.max(0, Number(document.querySelector(`.mpp-org[data-kode="${kode}"]`)?.value) || 0);
-      const abd = Math.max(0, Number(document.querySelector(`.mpp-abd[data-kode="${kode}"]`)?.value) || 0);
-      return { optimum: opt, efficiency: eff, organik: org, abdi: abd };
+    async function togglePeriodeAdmin() {
+      if (isSaving) return;
+      isSaving = true;
+      const btn = document.getElementById("btnTogglePeriodeAdmin");
+      btn.disabled = true;
+      try {
+        const nextVal = !Boolean(state.config.periodeDibuka);
+        const res = await apiPostAction({
+          action: "togglePeriode",
+          actor: "RMK_PUSAT",
+          periodeDibuka: nextVal
+        });
+        if (!res.ok) return showToast(res.error || "Gagal mengubah periode.");
+        await syncAdminState();
+        showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+        btn.disabled = false;
+      }
     }
 
-    function saveSingleMpp(kode) {
-      state = loadState();
-      const row = state.formasi.find(d => d.kode === kode);
-      if (!row) return;
-      const vals = readRowInputs(kode);
-      Object.assign(row, vals);
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Update MPP ${row.kode} (${row.unit}): Opt ${vals.optimum}, Eff ${vals.efficiency}, Org ${vals.organik}, Abdi ${vals.abdi}`);
-      saveState(state);
-      renderAdminAll();
-      showToast(`MPP ${row.unit} tersimpan.`);
+    async function saveConfigAdmin() {
+      if (isSaving) return;
+      isSaving = true;
+      const btn = document.getElementById("btnSaveConfigAdmin");
+      btn.disabled = true;
+      try {
+        const mppAcuan = document.getElementById("cfgMppAcuan").value;
+        const tarifPsikotes = Math.max(0, Number(document.getElementById("cfgTarifPsikotes").value) || 460650);
+        const res = await apiPostAction({
+          action: "updateConfig",
+          actor: "RMK_PUSAT",
+          mppAcuan,
+          tarifPsikotes
+        });
+        if (!res.ok) return showToast(res.error || "Gagal menyimpan konfigurasi.");
+        await syncAdminState();
+        showToast("Konfigurasi tersimpan di Spreadsheet.");
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+        btn.disabled = false;
+      }
     }
 
-    function saveAllMppChanges() {
-      state = loadState();
-      let count = 0;
-      state.formasi.forEach(row => {
-        const el = document.querySelector(`.mpp-opt[data-kode="${row.kode}"]`);
-        if (!el) return;
-        const vals = readRowInputs(row.kode);
-        if (row.optimum !== vals.optimum || row.efficiency !== vals.efficiency || row.organik !== vals.organik || row.abdi !== vals.abdi) {
-          Object.assign(row, vals);
-          count++;
-        }
-      });
-      if (!count) return showToast("Tidak ada perubahan MPP untuk disimpan.");
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Bulk update MPP ${count} unit kerja`);
-      saveState(state);
-      renderAdminAll();
-      showToast(`${count} unit kerja berhasil diperbarui.`);
+    async function saveReviewRow(reqId) {
+      if (isSaving) return;
+      isSaving = true;
+      try {
+        const acc = Math.max(0, Number(document.getElementById(`acc_${reqId}`).value) || 0);
+        const status = document.getElementById(`st_${reqId}`).value;
+        const res = await apiPostAction({
+          action: "updateReview",
+          actor: "RMK_PUSAT",
+          id: reqId,
+          accAdmin: acc,
+          status
+        });
+        if (!res.ok) return showToast(res.error || "Gagal menyimpan review.");
+        await syncAdminState();
+        showToast(`Review ${reqId} tersimpan.`);
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+      }
     }
 
-    function resetMppDefault() {
-      if (!confirm("Reset seluruh data MPP 63 unit kerja ke nilai default?")) return;
-      state = loadState();
-      state.formasi = buildDefaultFormasi();
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Reset MPP 63 unit kerja ke default`);
-      saveState(state);
-      renderAdminAll();
-      showToast("MPP direset ke default.");
+    function readMppRowInputs(kode) {
+      return {
+        kode,
+        optimum: Math.max(0, Number(document.getElementById(`opt_${kode}`).value) || 0),
+        efficiency: Math.max(0, Number(document.getElementById(`eff_${kode}`).value) || 0),
+        organik: Math.max(0, Number(document.getElementById(`org_${kode}`).value) || 0),
+        abdi: Math.max(0, Number(document.getElementById(`abd_${kode}`).value) || 0)
+      };
     }
 
-    function openBulkMppModal() {
-      document.getElementById("bulkMppText").value = "";
-      document.getElementById("modalBulkMpp").classList.remove("hidden");
+    async function saveSingleMpp(kode) {
+      if (isSaving) return;
+      isSaving = true;
+      try {
+        const row = readMppRowInputs(kode);
+        const res = await apiPostAction({
+          action: "updateMppSingle",
+          actor: "RMK_PUSAT",
+          row
+        });
+        if (!res.ok) return showToast(res.error || `Gagal menyimpan ${kode}.`);
+        await syncAdminState();
+        showToast(`Formasi ${kode} tersimpan.`);
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+      }
     }
 
-    function closeBulkMppModal() {
-      document.getElementById("modalBulkMpp").classList.add("hidden");
-    }
-
-    function applyBulkMpp() {
-      const lines = document.getElementById("bulkMppText").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return showToast("Masukkan minimal 1 baris data.");
-      state = loadState();
-      let updated = 0;
-      lines.forEach(line => {
-        const parts = line.split(/[\t,;]+/).map(s => s.trim());
-        if (parts.length < 5) return;
-        const [kode, opt, eff, org, abd] = parts;
-        const row = state.formasi.find(d => d.kode.toUpperCase() === kode.toUpperCase());
-        if (!row) return;
-        row.optimum = Math.max(0, Number(opt) || 0);
-        row.efficiency = Math.max(0, Number(eff) || 0);
-        row.organik = Math.max(0, Number(org) || 0);
-        row.abdi = Math.max(0, Number(abd) || 0);
-        updated++;
-      });
-      if (!updated) return showToast("Tidak ada kode unit yang cocok.");
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Import CSV/TSV MPP (${updated} unit)`);
-      saveState(state);
-      closeBulkMppModal();
-      renderAdminAll();
-      showToast(`${updated} unit diperbarui dari import.`);
-    }
-
-    function saveReviewRow(reqId) {
-      state = loadState();
-      const item = state.pengajuan.find(r => r.id === reqId);
-      if (!item) return;
-      const acc = Math.max(0, Number(document.querySelector(`.req-acc[data-id="${reqId}"]`)?.value) || 0);
-      const status = document.querySelector(`.req-status[data-id="${reqId}"]`)?.value || "Menunggu Review";
-      item.accAdmin = acc;
-      item.status = status;
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Review ${reqId}: ACC ${acc}, Status ${status}`);
-      saveState(state);
-      renderAdminAll();
-      showToast(`Review ${reqId} tersimpan.`);
-    }
-
-    function saveConfigAdmin() {
-      state = loadState();
-      state.config.mppAcuan = document.getElementById("cfgMppAcuan").value;
-      state.config.tarifPsikotes = Math.max(0, Number(document.getElementById("cfgTarif").value) || 460650);
-      state.auditLogs.unshift(`${new Date().toLocaleTimeString("id-ID")} • [ADMIN] Config: Acuan ${state.config.mppAcuan}, Tarif ${state.config.tarifPsikotes}`);
-      saveState(state);
-      renderAdminAll();
-      showToast("Konfigurasi tersimpan.");
-    }
-
-    function renderMppTable() {
-      const q = document.getElementById("mppSearch").value.toLowerCase();
-      const w = document.getElementById("mppWilayahFilter").value;
-      const mode = state.config.mppAcuan;
-      const rows = state.formasi.filter(d =>
-        (w === "ALL" || d.wilayah === w) &&
-        (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q))
-      );
-
-      document.getElementById("mppTableBody").innerHTML = rows.map(d => {
-        const hcs = d.organik + d.abdi;
-        const target = mode === "efficiency" ? d.efficiency : d.optimum;
-        const gap = hcs - target;
-        return `
-          <tr class="hover:bg-white/75">
-            <td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td>
-            <td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td>
-            <td class="px-3 py-2 text-slate-600">${d.wilayah}</td>
-            <td class="px-3 py-2 text-right"><input type="number" min="0" data-kode="${d.kode}" class="mpp-opt w-16 text-right bg-white border border-slate-200 rounded-lg px-2 py-1" value="${d.optimum}" /></td>
-            <td class="px-3 py-2 text-right"><input type="number" min="0" data-kode="${d.kode}" class="mpp-eff w-16 text-right bg-white border border-slate-200 rounded-lg px-2 py-1" value="${d.efficiency}" /></td>
-            <td class="px-3 py-2 text-right"><input type="number" min="0" data-kode="${d.kode}" class="mpp-org w-16 text-right bg-white border border-slate-200 rounded-lg px-2 py-1" value="${d.organik}" /></td>
-            <td class="px-3 py-2 text-right"><input type="number" min="0" data-kode="${d.kode}" class="mpp-abd w-16 text-right bg-white border border-slate-200 rounded-lg px-2 py-1" value="${d.abdi}" /></td>
-            <td class="px-3 py-2 text-right font-bold text-orange-700">${hcs}</td>
-            <td class="px-3 py-2 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td>
-            <td class="px-3 py-2 text-center"><button onclick="saveSingleMpp('${d.kode}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td>
-          </tr>
-        `;
-      }).join("");
+    async function saveAllMppChanges() {
+      if (isSaving) return;
+      isSaving = true;
+      const btn = document.getElementById("btnSaveAllMpp");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const rows = state.formasi
+          .map(d => document.getElementById(`opt_${d.kode}`) ? readMppRowInputs(d.kode) : null)
+          .filter(Boolean);
+        const res = await apiPostAction({
+          action: "updateMppBulk",
+          actor: "RMK_PUSAT",
+          rows
+        });
+        if (!res.ok) return showToast(res.error || "Gagal menyimpan perubahan massal.");
+        await syncAdminState();
+        showToast(`Berhasil menyimpan ${res.updatedCount || rows.length} unit kerja.`);
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+        btn.disabled = false;
+        btn.textContent = "Simpan Semua Perubahan Formasi";
+      }
     }
 
     function renderAdminAll() {
-      if (!isAdminUnlocked) return;
-      state = loadState();
-      const mode = state.config.mppAcuan;
-      const open = state.config.periodeDibuka;
-      const tarif = Number(state.config.tarifPsikotes) || 460650;
+      const open = Boolean(state.config.periodeDibuka);
+      document.getElementById("adminPeriodeDesc").textContent = open
+        ? "Dibuka — HCBP dapat mengajukan kebutuhan"
+        : "Ditutup — HCBP tidak dapat submit";
 
-      const btnP = document.getElementById("btnAdminPeriode");
-      btnP.textContent = open ? "Periode: Dibuka (Klik Tutup)" : "Periode: Ditutup (Klik Buka)";
+      const btnP = document.getElementById("btnTogglePeriodeAdmin");
+      btnP.textContent = open ? "Tutup Periode" : "Aktifkan";
       btnP.className = open
-        ? "text-xs font-semibold px-3.5 py-2 rounded-2xl border bg-emerald-600 text-white border-emerald-700 cursor-pointer"
-        : "text-xs font-semibold px-3.5 py-2 rounded-2xl border bg-amber-500/20 text-amber-950 border-amber-300 cursor-pointer";
+        ? "px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-950 border border-amber-300 cursor-pointer"
+        : "px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer";
 
-      const totalMpp = state.formasi.reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0);
-      const totalOrg = state.formasi.reduce((s, d) => s + d.organik, 0);
-      const totalAbdi = state.formasi.reduce((s, d) => s + d.abdi, 0);
-      const totalHcs = totalOrg + totalAbdi;
+      document.getElementById("cfgMppAcuan").value = state.config.mppAcuan || "optimum";
+      document.getElementById("cfgTarifPsikotes").value = Number(state.config.tarifPsikotes) || 460650;
+
+      const totalProj = state.pengajuan.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
       const totalAcc = state.pengajuan.reduce((s, r) => s + (Number(r.accAdmin) || 0), 0);
+      document.getElementById("adminSumProyeksi").textContent = totalProj;
+      document.getElementById("adminSumAcc").textContent = totalAcc;
 
-      document.getElementById("admKpiMpp").textContent = totalMpp;
-      document.getElementById("admKpiAcuanSub").textContent = `${state.formasi.length} Unit • Acuan: ${mode}`;
-      document.getElementById("admKpiHcs").textContent = totalHcs;
-      document.getElementById("admKpiHcsSub").textContent = `Org: ${totalOrg} • Abdi: ${totalAbdi}`;
-      document.getElementById("admKpiPending").textContent = state.pengajuan.filter(r => r.status === "Menunggu Review").length;
-      document.getElementById("admKpiTotalReq").textContent = `Total ${state.pengajuan.length} pengajuan`;
-      document.getElementById("admKpiBiayaAcc").textContent = formatRupiah(totalAcc * tarif);
-      document.getElementById("admKpiTarifInfo").textContent = `Tarif: ${formatRupiah(tarif)}`;
-
-      renderMppTable();
-
-      document.getElementById("reviewTableBody").innerHTML = state.pengajuan.map(r => `
+      const stFilter = document.getElementById("admFilterStatus").value;
+      const revRows = state.pengajuan.filter(r => stFilter === "ALL" || r.status === stFilter);
+      document.getElementById("admReviewBody").innerHTML = revRows.length ? revRows.map(r => `
         <tr class="hover:bg-white/75">
           <td class="px-3 py-2.5 font-mono text-slate-500">${r.id}</td>
           <td class="px-3 py-2.5">${r.periode}</td>
           <td class="px-3 py-2.5 font-semibold text-slate-900">${r.unit}<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span></td>
-          <td class="px-3 py-2.5 text-center">${r.jumlah}</td>
+          <td class="px-3 py-2.5 text-center font-semibold">${r.jumlah}</td>
           <td class="px-3 py-2.5 text-center font-bold text-indigo-700">${r.proyeksiPsikotes}</td>
-          <td class="px-3 py-2.5 text-center"><input type="number" min="0" data-id="${r.id}" class="req-acc w-16 text-center bg-white border border-slate-200 rounded-lg px-2 py-1" value="${r.accAdmin}" /></td>
+          <td class="px-3 py-2.5 text-center">
+            <input id="acc_${r.id}" type="number" min="0" value="${r.accAdmin || 0}" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold" />
+          </td>
           <td class="px-3 py-2.5 text-slate-700 max-w-xs">${r.rincian || "-"}</td>
           <td class="px-3 py-2.5 text-center">
-            <select data-id="${r.id}" class="req-status bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs">
+            <select id="st_${r.id}" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs">
               <option value="Menunggu Review" ${r.status === "Menunggu Review" ? "selected" : ""}>Menunggu Review</option>
               <option value="Disetujui" ${r.status === "Disetujui" ? "selected" : ""}>Disetujui</option>
               <option value="Ditolak" ${r.status === "Ditolak" ? "selected" : ""}>Ditolak</option>
             </select>
           </td>
-          <td class="px-3 py-2.5 text-center"><button onclick="saveReviewRow('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td>
+          <td class="px-3 py-2.5 text-center">
+            <button onclick="saveReviewRow('${r.id}')" class="px-3 py-1 rounded-lg btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">Simpan</button>
+          </td>
         </tr>
-      `).join("");
+      `).join("") : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada pengajuan.</td></tr>`;
 
-      document.getElementById("cfgMppAcuan").value = state.config.mppAcuan || "optimum";
-      document.getElementById("cfgTarif").value = tarif;
-      document.getElementById("auditLogList").innerHTML = (state.auditLogs || []).map(l => `<div class="py-1 border-b border-slate-200/50 last:border-0">${l}</div>`).join("");
+      const q = (document.getElementById("admSearchUnit").value || "").toLowerCase();
+      const fw = document.getElementById("admFilterWilayah").value;
+      const mult = admSortDir === "asc" ? 1 : -1;
+      const fRows = state.formasi
+        .filter(d => (fw === "ALL" || d.wilayah === fw) && (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q)))
+        .sort((a, b) => admSortField === "unit" ? a.unit.localeCompare(b.unit) * mult : a.kode.localeCompare(b.kode) * mult);
+
+      document.getElementById("admFormasiBody").innerHTML = fRows.map(d => {
+        const hcs = (Number(d.organik) || 0) + (Number(d.abdi) || 0);
+        return `
+          <tr class="hover:bg-white/75">
+            <td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td>
+            <td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td>
+            <td class="px-3 py-2 text-slate-600">${d.wilayah}</td>
+            <td class="px-3 py-2 text-right"><input id="opt_${d.kode}" type="number" min="0" value="${d.optimum}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
+            <td class="px-3 py-2 text-right"><input id="eff_${d.kode}" type="number" min="0" value="${d.efficiency}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
+            <td class="px-3 py-2 text-right"><input id="org_${d.kode}" type="number" min="0" value="${d.organik}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
+            <td class="px-3 py-2 text-right"><input id="abd_${d.kode}" type="number" min="0" value="${d.abdi}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
+            <td class="px-3 py-2 text-right hcs-cell">${hcs}</td>
+            <td class="px-3 py-2 text-center">
+              <button onclick="saveSingleMpp('${d.kode}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const logs = state.auditLogs || [];
+      document.getElementById("admAuditList").innerHTML = logs.length
+        ? logs.map(l => `<div class="px-3 py-2 rounded-xl bg-white/75 border border-white">${l}</div>`).join("")
+        : `<div class="text-slate-400">Belum ada audit log.</div>`;
     }
 
-    applyAdminGate();
-    if (isAdminUnlocked) renderAdminAll();
+    if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
+      document.getElementById("adminLockScreen").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.remove("hidden");
+      syncAdminState();
+    }
   </script>
 </body>
 </html>
