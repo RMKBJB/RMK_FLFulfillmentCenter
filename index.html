@@ -73,13 +73,7 @@
     .hcs-sub-head { background-color: rgba(254, 243, 199, 0.9) !important; color: #92400e !important; }
     .hcs-sub-cell { background-color: rgba(255, 251, 235, 0.85); color: #78350f; }
 
-    .sort-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      user-select: none;
-    }
+    .sort-btn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
     .sort-btn:hover { color: #0f172a; }
     .sort-icon { font-size: 10px; opacity: 0.45; }
     .sort-active .sort-icon { opacity: 1; color: #0f3d5e; }
@@ -94,7 +88,7 @@
 </head>
 <body class="min-h-screen pb-12">
 
-  <!-- Gerbang Login PIN Awal (Tanpa Daftar Role / Akun) -->
+  <!-- Gerbang Login PIN Murni -->
   <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-xl">
     <div class="ios-glass w-full max-w-sm p-6 space-y-5 shadow-2xl">
       <div class="flex items-center gap-3">
@@ -111,16 +105,10 @@
           <input id="gatePinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" class="w-full bg-white/90 border border-slate-200 rounded-xl px-3.5 py-2.5 text-center tracking-[0.45em] font-mono text-base font-bold outline-none focus:ring-2 focus:ring-sky-600/30" />
           <p id="gateErrorMsg" class="hidden text-[11px] text-rose-700 font-medium mt-1.5">PIN tidak dikenali.</p>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">
+        <button id="btnGateLogin" type="submit" class="w-full py-2.5 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">
           Masuk dengan PIN
         </button>
       </form>
-
-      <div class="pt-3 border-t border-white/70">
-        <button type="button" onclick="enterStandardAccess()" class="w-full py-2 rounded-xl bg-white/80 hover:bg-white border border-white text-xs font-semibold text-slate-700 cursor-pointer transition">
-          Masuk Akses HCBP
-        </button>
-      </div>
     </div>
   </div>
 
@@ -141,12 +129,10 @@
           <span id="periodeText">Periode: Ditutup</span>
         </span>
 
-        <!-- Tombol Refresh Live dari Spreadsheet -->
         <button id="btnRefreshData" onclick="manualRefresh()" class="text-xs font-semibold bg-white/85 hover:bg-white text-slate-800 border border-white px-3 py-2 rounded-2xl cursor-pointer transition no-print">
           Refresh Data
         </button>
 
-        <!-- Tombol Aktif Cepat Periode (Khusus RMK Pusat) -->
         <button id="btnQuickPeriode" onclick="quickTogglePeriode()" class="hidden text-xs font-semibold px-3.5 py-2 rounded-2xl border cursor-pointer transition no-print">
           Aktifkan Pengajuan
         </button>
@@ -170,7 +156,7 @@
       <span id="acuanBadgeInfo" class="text-[11px] font-semibold bg-white/80 px-2.5 py-0.5 rounded-full whitespace-nowrap">Acuan: MPP Optimum</span>
     </div>
 
-    <!-- KPI Strip 3D Glass (Termasuk Panel Estimasi Biaya) -->
+    <!-- KPI Strip 3D Glass -->
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
       <div class="ios-glass card-3d p-4 relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-slate-700 to-slate-500"></div>
@@ -204,7 +190,7 @@
       </div>
     </section>
 
-    <!-- 2 Chart Sejajar + 1 Tombol Toggle -->
+    <!-- 2 Chart Sejajar -->
     <section class="ios-glass overflow-hidden">
       <div class="px-5 py-3.5 flex items-center justify-between border-b border-white/70">
         <div>
@@ -227,7 +213,7 @@
       </div>
     </section>
 
-    <!-- Tabs Utama Glass Segmented -->
+    <!-- Tabs Utama -->
     <div class="flex flex-wrap items-center gap-1.5 ios-glass p-1.5 rounded-2xl w-fit no-print">
       <button id="tabBtnFormasi" onclick="switchTab('formasi')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer">
         Monitoring Formasi
@@ -355,7 +341,6 @@
           </div>
         </div>
 
-        <!-- Ringkasan Biaya di Tab Rekap Pengajuan -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div class="bg-indigo-500/10 border border-indigo-200/70 rounded-xl px-3.5 py-2 flex items-center justify-between">
             <span class="text-indigo-900 font-medium">Total Proyeksi (1:3)</span>
@@ -424,7 +409,7 @@
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-slate-800">Rincian Kebutuhan (Per 1 Kandidat — termasuk Memo & Dokumen Opsional)</span>
+            <span class="font-semibold text-slate-800">Rincian Kebutuhan (Per 1 Kandidat — termasuk Memo & Dokumen Opsional, maks. 5 MB)</span>
             <button type="button" onclick="addCandidateRow()" class="px-3 py-1.5 rounded-xl bg-white/85 text-[#0f3d5e] hover:bg-white border border-white font-semibold cursor-pointer shadow-2xs">
               + Tambah Kebutuhan
             </button>
@@ -457,19 +442,14 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 backdrop-blur-md text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15"></div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzd4doqvgBU75bQ_GUH7kyzsLwJZtlaWQztYNdT231tLBRdCewDyA1w7dGA7a2KOnG5ww/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby3KTtaoQDJEItf1ceupfeAGpGa10TP85uXQwXAjLQQovOTiO9ZBVCU8Va1kV8SoFQL1Q/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const SESSION_KEY = "FFC_ACTIVE_ROLE_SESSION";
-    const RMK_PIN_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // SHA-256 "123456"
-    const STANDARD_HCBP_ROLE = "HCBP_W1";
-    const ROLE_WILAYAH = {
-      HCBP_W1: "Wilayah 1",
-      RMK_PUSAT: "ALL"
-    };
+    const USER_META_KEY = "FFC_USER_META";
+    const ROLE_WILAYAH = { RMK_PUSAT: "ALL" };
 
     const RAW_UNITS = [
       ["UNIT-001","BUAH BATU","Wilayah 1",22,23],["UNIT-002","CIANJUR","Wilayah 1",33,32],["UNIT-003","CIMAHI","Wilayah 1",28,27],["UNIT-004","KARAWANG","Wilayah 1",29,30],["UNIT-005","BANDUNG BARAT","Wilayah 1",40,38],["UNIT-006","KABUPATEN SUKABUMI","Wilayah 1",36,32],["UNIT-007","PURWAKARTA","Wilayah 1",25,23],["UNIT-008","TAMAN SARI","Wilayah 1",35,35],["UNIT-009","UTAMA BANDUNG","Wilayah 1",54,50],["UNIT-010","MAJALAYA","Wilayah 1",19,18],["UNIT-011","SOREANG","Wilayah 1",33,33],["UNIT-012","SUBANG","Wilayah 1",31,30],["UNIT-013","SUCI","Wilayah 1",27,25],["UNIT-014","SUKABUMI","Wilayah 1",22,20],["UNIT-015","SUKAJADI","Wilayah 1",18,16],
@@ -487,9 +467,7 @@
           organik: idx === 0 ? 4 : Math.max(1, Math.round(optimum * 0.15)),
           abdi: idx === 0 ? 17 : Math.max(0, Math.round(optimum * 0.72))
         })),
-        turnover: [],
-        pengajuan: [],
-        auditLogs: []
+        turnover: [], pengajuan: [], auditLogs: []
       };
     }
 
@@ -502,9 +480,7 @@
           return def;
         }
         return JSON.parse(raw);
-      } catch {
-        return buildDefaultState();
-      }
+      } catch { return buildDefaultState(); }
     }
 
     function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
@@ -513,13 +489,8 @@
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: "GET" });
         const json = await res.json();
-        if (json && json.ok && json.data) {
-          saveState(json.data);
-          return json.data;
-        }
-      } catch (err) {
-        console.warn("Fallback ke localStorage:", err);
-      }
+        if (json && json.ok && json.data) { saveState(json.data); return json.data; }
+      } catch (err) { console.warn("Fallback ke localStorage:", err); }
       return loadState();
     }
 
@@ -534,33 +505,22 @@
 
     let state = loadState();
     let currentRole = sessionStorage.getItem(SESSION_KEY) || null;
-    let expandHcsAll = false;
-    let sortField = "kode";
-    let sortDir = "asc";
-    let activeModalUnit = null;
-    let wilayahChartInstance = null;
-    let bulananChartInstance = null;
-    let isSubmitting = false;
+    let userMeta = null;
+    try { userMeta = JSON.parse(sessionStorage.getItem(USER_META_KEY) || "null"); } catch {}
+    if (currentRole && userMeta) {
+      ROLE_WILAYAH[currentRole] = userMeta.scopeWilayah === "ALL" ? "ALL" : (userMeta.scopeWilayah || "ALL");
+    }
+
+    let expandHcsAll = false, sortField = "kode", sortDir = "asc", activeModalUnit = null;
+    let wilayahChartInstance = null, bulananChartInstance = null, isSubmitting = false;
 
     const chartShadowPlugin = {
       id: "chart3dShadow",
-      beforeDatasetsDraw(chart) {
-        const ctx = chart.ctx;
-        ctx.save();
-        ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 6;
-      },
+      beforeDatasetsDraw(chart) { const ctx = chart.ctx; ctx.save(); ctx.shadowColor = "rgba(15, 23, 42, 0.16)"; ctx.shadowBlur = 10; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 6; },
       afterDatasetsDraw(chart) { chart.ctx.restore(); }
     };
 
-    function makeGrad(ctx, top, bottom) {
-      const g = ctx.createLinearGradient(0, 0, 0, 230);
-      g.addColorStop(0, top);
-      g.addColorStop(1, bottom);
-      return g;
-    }
+    function makeGrad(ctx, top, bottom) { const g = ctx.createLinearGradient(0, 0, 0, 230); g.addColorStop(0, top); g.addColorStop(1, bottom); return g; }
 
     async function syncAndRender() {
       if (!currentRole) return;
@@ -570,21 +530,10 @@
 
     async function manualRefresh() {
       const btn = document.getElementById("btnRefreshData");
-      btn.disabled = true;
-      btn.textContent = "Memuat...";
+      btn.disabled = true; btn.textContent = "Memuat...";
       await syncAndRender();
-      btn.disabled = false;
-      btn.textContent = "Refresh Data";
+      btn.disabled = false; btn.textContent = "Refresh Data";
       showToast("Data disinkronkan dari Spreadsheet.");
-    }
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORE_KEY) { state = loadState(); if (currentRole) renderAll(); }
-    });
-
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     function applySessionVisibility() {
@@ -597,33 +546,41 @@
     async function handlePinLogin(e) {
       e.preventDefault();
       const pin = document.getElementById("gatePinInput").value.trim();
-      const hash = await sha256Hex(pin);
-      if (hash === RMK_PIN_HASH) {
-        currentRole = "RMK_PUSAT";
+      const errEl = document.getElementById("gateErrorMsg");
+      const btn = document.getElementById("btnGateLogin");
+      errEl.classList.add("hidden");
+      btn.disabled = true; btn.textContent = "Memverifikasi...";
+
+      try {
+        const res = await apiPostAction({ action: "loginByPin", pin });
+        if (!res.ok) {
+          errEl.textContent = res.error || "PIN tidak dikenali.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const u = res.user;
+        userMeta = u;
+        const roleLower = String(u.role || "").toLowerCase();
+        currentRole = (roleLower === "super admin" || roleLower === "rmk_pusat") ? "RMK_PUSAT" : (u.username || u.role);
+        ROLE_WILAYAH[currentRole] = (!u.scopeWilayah || u.scopeWilayah === "ALL") ? "ALL" : u.scopeWilayah;
         sessionStorage.setItem(SESSION_KEY, currentRole);
-        document.getElementById("gateErrorMsg").classList.add("hidden");
+        sessionStorage.setItem(USER_META_KEY, JSON.stringify(u));
         document.getElementById("gatePinInput").value = "";
         applySessionVisibility();
         await syncAndRender();
-        showToast("Masuk sebagai RMK Pusat.");
-        return;
+        showToast(`Masuk sebagai ${u.nama || u.username} (${u.scopeWilayah || "ALL"}).`);
+      } catch {
+        errEl.textContent = "Gagal memverifikasi PIN ke server.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Masuk dengan PIN";
       }
-      document.getElementById("gateErrorMsg").classList.remove("hidden");
-    }
-
-    async function enterStandardAccess() {
-      currentRole = STANDARD_HCBP_ROLE;
-      sessionStorage.setItem(SESSION_KEY, currentRole);
-      document.getElementById("gateErrorMsg").classList.add("hidden");
-      document.getElementById("gatePinInput").value = "";
-      document.getElementById("filterWilayahScope").value = "ALL";
-      applySessionVisibility();
-      await syncAndRender();
     }
 
     function lockSession() {
-      currentRole = null;
+      currentRole = null; userMeta = null;
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(USER_META_KEY);
       document.getElementById("gatePinInput").value = "";
       document.getElementById("gateErrorMsg").classList.add("hidden");
       applySessionVisibility();
@@ -635,31 +592,16 @@
       btnQuick.disabled = true;
       try {
         const nextVal = !state.config.periodeDibuka;
-        const apiRes = await apiPostAction({
-          action: "togglePeriode",
-          actor: currentRole,
-          periodeDibuka: nextVal
-        });
-        if (!apiRes.ok) {
-          showToast(apiRes.error || "Gagal mengubah periode.");
-        } else {
-          await syncAndRender();
-          showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
-        }
-      } catch {
-        showToast("Gagal menghubungi Spreadsheet.");
-      } finally {
-        btnQuick.disabled = false;
-      }
+        const apiRes = await apiPostAction({ action: "togglePeriode", actor: currentRole, periodeDibuka: nextVal });
+        if (!apiRes.ok) showToast(apiRes.error || "Gagal mengubah periode.");
+        else { await syncAndRender(); showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup."); }
+      } catch { showToast("Gagal menghubungi Spreadsheet."); }
+      finally { btnQuick.disabled = false; }
     }
 
     function toggleSort(field) {
-      if (sortField === field) {
-        sortDir = sortDir === "asc" ? "desc" : "asc";
-      } else {
-        sortField = field;
-        sortDir = field === "kode" || field === "unit" || field === "wilayah" ? "asc" : "desc";
-      }
+      if (sortField === field) sortDir = sortDir === "asc" ? "desc" : "asc";
+      else { sortField = field; sortDir = ["kode", "unit", "wilayah"].includes(field) ? "asc" : "desc"; }
       renderAll();
     }
 
@@ -674,9 +616,7 @@
       return [...rows].sort((a, b) => {
         const tA = mode === "efficiency" ? a.efficiency : a.optimum;
         const tB = mode === "efficiency" ? b.efficiency : b.optimum;
-        const hA = a.organik + a.abdi;
-        const hB = b.organik + b.abdi;
-
+        const hA = a.organik + a.abdi, hB = b.organik + b.abdi;
         switch (sortField) {
           case "kode": return a.kode.localeCompare(b.kode) * mult;
           case "unit": return a.unit.localeCompare(b.unit) * mult;
@@ -687,16 +627,8 @@
           case "abdi": return (a.abdi - b.abdi) * mult;
           case "pct": return (((tA ? hA / tA : 0) - (tB ? hB / tB : 0))) * mult;
           case "gap": return ((hA - tA) - (hB - tB)) * mult;
-          case "turnover": {
-            const cA = scopedTrn.filter(x => x.unit === a.unit && x.status === "OPEN").length;
-            const cB = scopedTrn.filter(x => x.unit === b.unit && x.status === "OPEN").length;
-            return (cA - cB) * mult;
-          }
-          case "status": {
-            const rA = statusRank[getStatus(tA, hA)] ?? 9;
-            const rB = statusRank[getStatus(tB, hB)] ?? 9;
-            return (rA - rB) * mult;
-          }
+          case "turnover": return (scopedTrn.filter(x => x.unit === a.unit && x.status === "OPEN").length - scopedTrn.filter(x => x.unit === b.unit && x.status === "OPEN").length) * mult;
+          case "status": return ((statusRank[getStatus(tA, hA)] ?? 9) - (statusRank[getStatus(tB, hB)] ?? 9)) * mult;
           default: return 0;
         }
       });
@@ -706,33 +638,22 @@
 
     function showToast(msg) {
       const t = document.getElementById("toastMsg");
-      t.textContent = msg;
-      t.classList.remove("hidden");
+      t.textContent = msg; t.classList.remove("hidden");
       clearTimeout(window._tt);
       window._tt = setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
     function downloadExcelTable(filename, headers, rows) {
-      const html = `
-        <html><head><meta charset="UTF-8"></head><body>
-        <table border="1">
-          <thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
-          <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c ?? ""}</td>`).join("")}</tr>`).join("")}</tbody>
-        </table></body></html>
-      `;
+      const html = `<html><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
       const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       showToast(`Export ${filename} berhasil.`);
     }
 
     function getScopedWilayahFilter() {
-      if (currentRole === "RMK_PUSAT") {
-        return document.getElementById("filterWilayahScope").value || "ALL";
-      }
-      return ROLE_WILAYAH[currentRole] || "Wilayah 1";
+      if (currentRole === "RMK_PUSAT") return document.getElementById("filterWilayahScope").value || "ALL";
+      return ROLE_WILAYAH[currentRole] || "ALL";
     }
 
     function getScopedFormasi() {
@@ -759,46 +680,32 @@
     }
 
     function exportFormasiExcel() {
-      const scope = getScopedWilayahFilter();
-      const mode = state.config.mppAcuan;
+      const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan;
       const scopedTrn = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope);
-      const sorted = sortFormasiRows(getScopedFormasi(), mode, scopedTrn);
-      const rows = sorted.map(d => {
-        const t = mode === "efficiency" ? d.efficiency : d.optimum;
-        const h = d.organik + d.abdi;
-        const trn = scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length;
-        return [d.kode, d.unit, d.wilayah, t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, trn, getStatus(t, h)];
+      const rows = sortFormasiRows(getScopedFormasi(), mode, scopedTrn).map(d => {
+        const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
+        return [d.kode, d.unit, d.wilayah, t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length, getStatus(t, h)];
       });
-      const slug = currentRole === "RMK_PUSAT" ? `pusat-${scope.toLowerCase().replace(" ", "")}` : scope.toLowerCase().replace(" ", "");
-      downloadExcelTable(`monitoring-formasi-${slug}.xls`, ["Kode", "Unit Kerja", "Wilayah", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
+      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(" ", "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
     }
 
     function exportTurnoverExcel() {
       const scope = getScopedWilayahFilter();
       const rows = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope).map(t => [
-        t.id, t.wilayah, t.unit, t.nip || "-", t.nama,
-        t.kategori === "FL_TO_NONFL" ? "-" : (t.jabatan || "-"),
-        t.kategori,
-        t.kategori === "FL_TO_NONFL" ? (t.statusPerubahan || "-") : "-",
-        t.kategori === "FL_TO_NONFL" ? (t.jabatanBaru || "-") : "-",
-        t.tanggal, t.status
+        t.id, t.wilayah, t.unit, t.nip || "-", t.nama, t.kategori === "FL_TO_NONFL" ? "-" : (t.jabatan || "-"),
+        t.kategori, t.kategori === "FL_TO_NONFL" ? (t.statusPerubahan || "-") : "-", t.kategori === "FL_TO_NONFL" ? (t.jabatanBaru || "-") : "-", t.tanggal, t.status
       ]);
-      const slug = currentRole === "RMK_PUSAT" ? `pusat-${scope.toLowerCase().replace(" ", "")}` : scope.toLowerCase().replace(" ", "");
-      downloadExcelTable(`nominatif-turnover-${slug}.xls`, ["ID", "Wilayah", "Unit", "NIP", "Nama", "Jabatan", "Kategori", "Status FL->NonFL", "Jabatan Baru", "Tanggal", "Status"], rows);
+      downloadExcelTable(`nominatif-turnover-${scope.toLowerCase().replace(" ", "")}.xls`, ["ID", "Wilayah", "Unit", "NIP", "Nama", "Jabatan", "Kategori", "Status FL->NonFL", "Jabatan Baru", "Tanggal", "Status"], rows);
     }
 
     function exportRekapExcel() {
-      const scope = getScopedWilayahFilter();
-      const bulan = document.getElementById("filterBulanRekap").value;
-      const rows = state.pengajuan
-        .filter(r => (scope === "ALL" || r.wilayah === scope) && (bulan === "ALL" || r.periode === bulan))
+      const scope = getScopedWilayahFilter(), bulan = document.getElementById("filterBulanRekap").value;
+      const rows = state.pengajuan.filter(r => (scope === "ALL" || r.wilayah === scope) && (bulan === "ALL" || r.periode === bulan))
         .map(r => [r.id, r.periode, r.wilayah, r.unit, r.jumlah, r.proyeksiPsikotes, r.accAdmin, r.rincian, r.status]);
-      const slug = currentRole === "RMK_PUSAT" ? `pusat-${scope.toLowerCase().replace(" ", "")}` : scope.toLowerCase().replace(" ", "");
-      downloadExcelTable(`rekap-pengajuan-${slug}.xls`, ["ID Ref", "Periode", "Wilayah", "Unit Kerja", "Jumlah", "Proyeksi (1:3)", "ACC Admin", "Rincian Kandidat", "Status"], rows);
+      downloadExcelTable(`rekap-pengajuan-${scope.toLowerCase().replace(" ", "")}.xls`, ["ID Ref", "Periode", "Wilayah", "Unit Kerja", "Jumlah", "Proyeksi (1:3)", "ACC Admin", "Rincian Kandidat", "Status"], rows);
     }
 
     function toggleExpandHcs() { expandHcsAll = !expandHcsAll; renderAll(); }
-
     function toggleBothCharts() {
       const b = document.getElementById("chartsGridBody");
       b.classList.toggle("hidden");
@@ -817,58 +724,27 @@
 
     function renderGroupedTurnover(containerId, items, badgeStyle, isFl = false, showWilayah = false) {
       const container = document.getElementById(containerId);
-      if (!items.length) {
-        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada data.</div>`;
-        return;
-      }
+      if (!items.length) { container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada data.</div>`; return; }
       const byUnit = {};
-      items.forEach(t => {
-        if (!byUnit[t.unit]) byUnit[t.unit] = { unit: t.unit, wilayah: t.wilayah, members: [] };
-        byUnit[t.unit].members.push(t);
-      });
+      items.forEach(t => { if (!byUnit[t.unit]) byUnit[t.unit] = { unit: t.unit, wilayah: t.wilayah, members: [] }; byUnit[t.unit].members.push(t); });
       container.innerHTML = Object.values(byUnit).map(grp => `
         <div class="border border-white/85 rounded-2xl overflow-hidden bg-white/75 shadow-2xs">
           <div class="px-3 py-2 bg-white/70 border-b border-slate-200/50 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-slate-900">${grp.unit}</p>
-              ${showWilayah ? `<p class="text-[10px] text-slate-500">${grp.wilayah}</p>` : ""}
-            </div>
+            <div><p class="text-xs font-bold text-slate-900">${grp.unit}</p>${showWilayah ? `<p class="text-[10px] text-slate-500">${grp.wilayah}</p>` : ""}</div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeStyle}">${grp.members.length} org</span>
           </div>
           <div class="divide-y divide-slate-200/40">
             ${grp.members.map(m => {
-              const tag = m.status === "DIAJUKAN"
-                ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-800 font-semibold">Diajukan</span>`
+              const tag = m.status === "DIAJUKAN" ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-800 font-semibold">Diajukan</span>`
                 : m.status === "SKIPPED" ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-slate-200 text-slate-600 font-semibold">Lewati</span>` : "";
-
               if (isFl) {
                 const statusBadge = m.statusPerubahan === "Pensiun"
                   ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-950">Pensiun</span>`
                   : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-950">Mutasi Jabatan</span>`;
-                const jbtBaru = m.jabatanBaru && m.jabatanBaru !== "-"
-                  ? `<p class="text-[11px] text-sky-800 mt-0.5">Jabatan Baru: <span class="font-semibold">${m.jabatanBaru}</span></p>` : "";
-                return `
-                  <div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs">
-                    <div>
-                      <p class="font-semibold text-slate-900">${m.nama}${tag}</p>
-                      <p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p>
-                      <div class="mt-1">${statusBadge}</div>
-                      ${jbtBaru}
-                    </div>
-                    <span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span>
-                  </div>
-                `;
+                const jbtBaru = m.jabatanBaru && m.jabatanBaru !== "-" ? `<p class="text-[11px] text-sky-800 mt-0.5">Jabatan Baru: <span class="font-semibold">${m.jabatanBaru}</span></p>` : "";
+                return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}${tag}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><div class="mt-1">${statusBadge}</div>${jbtBaru}</div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
               }
-              return `
-                <div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs">
-                  <div>
-                    <p class="font-semibold text-slate-900">${m.nama}${tag}</p>
-                    <p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p>
-                    <p class="text-[11px] text-slate-600">${m.jabatan || "-"}</p>
-                  </div>
-                  <span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span>
-                </div>
-              `;
+              return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}${tag}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><p class="text-[11px] text-slate-600">${m.jabatan || "-"}</p></div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
             }).join("")}
           </div>
         </div>
@@ -878,24 +754,17 @@
     function renderAll() {
       if (!currentRole) return;
       const isRmk = currentRole === "RMK_PUSAT";
-
       document.getElementById("btnQuickPeriode").classList.toggle("hidden", !isRmk);
       document.getElementById("linkPortalAdmin").classList.toggle("hidden", !isRmk);
       document.getElementById("filterWilayahScope").classList.toggle("hidden", !isRmk);
 
-      const scope = getScopedWilayahFilter();
-      const mode = state.config.mppAcuan || "optimum";
-      const open = Boolean(state.config.periodeDibuka);
-      const posisi = document.getElementById("filterPosisiData").value;
-      const tarif = Number(state.config.tarifPsikotes) || 460650;
+      const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan || "optimum", open = Boolean(state.config.periodeDibuka);
+      const posisi = document.getElementById("filterPosisiData").value, tarif = Number(state.config.tarifPsikotes) || 460650;
 
       document.getElementById("headerSubtitle").textContent = isRmk
         ? `RMK Pusat • Cakupan: ${scope === "ALL" ? "Semua Wilayah (1–5)" : scope} • Posisi: ${posisi}`
-        : `Posisi: ${posisi}`;
-      document.getElementById("chartCaptionScope").textContent = isRmk
-        ? "Agregasi pemenuhan MPP vs Eksisting HCS lintas seluruh wilayah (1–5)"
-        : "Pemenuhan MPP vs Eksisting HCS serta tren kebutuhan bulanan";
-
+        : `${userMeta?.nama || currentRole} • ${scope === "ALL" ? "Semua Wilayah" : scope} • Posisi: ${posisi}`;
+      document.getElementById("chartCaptionScope").textContent = isRmk ? "Agregasi pemenuhan MPP vs Eksisting HCS lintas seluruh wilayah (1–5)" : "Pemenuhan MPP vs Eksisting HCS serta tren kebutuhan bulanan";
       document.getElementById("acuanBadgeInfo").textContent = `Acuan: MPP ${mode === "efficiency" ? "Efficiency" : "Optimum"}`;
       document.getElementById("bannerPeriodeTutup").classList.toggle("hidden", open);
 
@@ -918,11 +787,8 @@
       const totalTarget = scopedFormasi.reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0);
       const totalOrg = scopedFormasi.reduce((s, d) => s + d.organik, 0);
       const totalAbdi = scopedFormasi.reduce((s, d) => s + d.abdi, 0);
-      const totalHcs = totalOrg + totalAbdi;
-      const totalGap = totalHcs - totalTarget;
-
+      const totalHcs = totalOrg + totalAbdi, totalGap = totalHcs - totalTarget;
       const totalProyeksiScope = scopedReq.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
-      const totalBiayaScope = totalProyeksiScope * tarif;
 
       document.getElementById("kpiTargetLabel").textContent = `MPP Acuan (${mode === "efficiency" ? "Efficiency" : "Optimum"})`;
       document.getElementById("kpiTarget").textContent = totalTarget;
@@ -932,88 +798,41 @@
       document.getElementById("kpiGap").textContent = totalGap > 0 ? `+${totalGap}` : totalGap;
       document.getElementById("kpiPct").textContent = `${totalTarget ? ((totalHcs / totalTarget) * 100).toFixed(1) : "0.0"}% fulfillment`;
       document.getElementById("kpiReq").textContent = scopedReq.filter(r => r.status === "Menunggu Review").length;
-      document.getElementById("kpiBiaya").textContent = formatRupiah(totalBiayaScope);
+      document.getElementById("kpiBiaya").textContent = formatRupiah(totalProyeksiScope * tarif);
       document.getElementById("kpiBiayaSub").textContent = `Tarif: ${formatRupiah(tarif)} / org`;
 
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const fs = document.getElementById("filterStatus").value;
+      const q = document.getElementById("searchInput").value.toLowerCase(), fs = document.getElementById("filterStatus").value;
       const filtered = scopedFormasi.filter(d => {
-        const t = mode === "efficiency" ? d.efficiency : d.optimum;
-        const h = d.organik + d.abdi;
+        const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
         return (d.unit.toLowerCase().includes(q) || (isRmk && d.wilayah.toLowerCase().includes(q))) && (fs === "ALL" || getStatus(t, h) === fs);
       });
       const sorted = sortFormasiRows(filtered, mode, scopedTrn);
 
       document.getElementById("tableFormasiHead").innerHTML = `
         <tr class="bg-white/65 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
-          <th class="px-3 py-3 font-semibold ${sortField === "kode" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('kode')" class="sort-btn uppercase">Kode ${sortIndicator("kode")}</button>
-          </th>
-          <th class="px-3 py-3 font-semibold ${sortField === "unit" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('unit')" class="sort-btn uppercase">Unit Kerja ${sortIndicator("unit")}</button>
-          </th>
+          <th class="px-3 py-3 font-semibold ${sortField === "kode" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('kode')" class="sort-btn uppercase">Kode ${sortIndicator("kode")}</button></th>
+          <th class="px-3 py-3 font-semibold ${sortField === "unit" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('unit')" class="sort-btn uppercase">Unit Kerja ${sortIndicator("unit")}</button></th>
           ${isRmk ? `<th class="px-3 py-3 font-semibold ${sortField === "wilayah" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('wilayah')" class="sort-btn uppercase">Wilayah ${sortIndicator("wilayah")}</button></th>` : ""}
-          <th class="px-3 py-3 font-semibold text-right ${sortField === "target" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('target')" class="sort-btn justify-end w-full uppercase">MPP ${mode === "efficiency" ? "Efficiency" : "Optimum"} ${sortIndicator("target")}</button>
-          </th>
-          <th class="px-3 py-3 font-semibold text-right hcs-head ${sortField === "hcs" ? "sort-active" : ""}">
-            <div class="inline-flex items-center justify-end gap-1.5">
-              <button type="button" onclick="toggleSort('hcs')" class="sort-btn uppercase font-extrabold">Eksisting HCS ${sortIndicator("hcs")}</button>
-              <button type="button" onclick="toggleExpandHcs()" title="Toggle Organik & Abdi bjb" class="w-4 h-4 inline-flex items-center justify-center rounded-md bg-orange-700 text-white text-[11px] leading-none cursor-pointer">${expandHcsAll ? "−" : "+"}</button>
-            </div>
-          </th>
-          ${expandHcsAll ? `
-            <th class="px-3 py-3 font-semibold text-right hcs-sub-head ${sortField === "organik" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('organik')" class="sort-btn justify-end w-full uppercase">Organik ${sortIndicator("organik")}</button></th>
-            <th class="px-3 py-3 font-semibold text-right hcs-sub-head ${sortField === "abdi" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('abdi')" class="sort-btn justify-end w-full uppercase">Abdi bjb ${sortIndicator("abdi")}</button></th>
-          ` : ""}
-          <th class="px-3 py-3 font-semibold text-right ${sortField === "pct" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('pct')" class="sort-btn justify-end w-full uppercase">% Fulfillment ${sortIndicator("pct")}</button>
-          </th>
-          <th class="px-3 py-3 font-semibold text-right ${sortField === "gap" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('gap')" class="sort-btn justify-end w-full uppercase">Gap ${sortIndicator("gap")}</button>
-          </th>
-          <th class="px-3 py-3 font-semibold text-center ${sortField === "turnover" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('turnover')" class="sort-btn justify-center w-full uppercase">Turnover ${sortIndicator("turnover")}</button>
-          </th>
-          <th class="px-3 py-3 font-semibold text-center ${sortField === "status" ? "sort-active" : ""}">
-            <button type="button" onclick="toggleSort('status')" class="sort-btn justify-center w-full uppercase">Status ${sortIndicator("status")}</button>
-          </th>
+          <th class="px-3 py-3 font-semibold text-right ${sortField === "target" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('target')" class="sort-btn justify-end w-full uppercase">MPP ${mode === "efficiency" ? "Efficiency" : "Optimum"} ${sortIndicator("target")}</button></th>
+          <th class="px-3 py-3 font-semibold text-right hcs-head ${sortField === "hcs" ? "sort-active" : ""}"><div class="inline-flex items-center justify-end gap-1.5"><button type="button" onclick="toggleSort('hcs')" class="sort-btn uppercase font-extrabold">Eksisting HCS ${sortIndicator("hcs")}</button><button type="button" onclick="toggleExpandHcs()" class="w-4 h-4 inline-flex items-center justify-center rounded-md bg-orange-700 text-white text-[11px] leading-none cursor-pointer">${expandHcsAll ? "−" : "+"}</button></div></th>
+          ${expandHcsAll ? `<th class="px-3 py-3 font-semibold text-right hcs-sub-head ${sortField === "organik" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('organik')" class="sort-btn justify-end w-full uppercase">Organik ${sortIndicator("organik")}</button></th><th class="px-3 py-3 font-semibold text-right hcs-sub-head ${sortField === "abdi" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('abdi')" class="sort-btn justify-end w-full uppercase">Abdi bjb ${sortIndicator("abdi")}</button></th>` : ""}
+          <th class="px-3 py-3 font-semibold text-right ${sortField === "pct" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('pct')" class="sort-btn justify-end w-full uppercase">% Fulfillment ${sortIndicator("pct")}</button></th>
+          <th class="px-3 py-3 font-semibold text-right ${sortField === "gap" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('gap')" class="sort-btn justify-end w-full uppercase">Gap ${sortIndicator("gap")}</button></th>
+          <th class="px-3 py-3 font-semibold text-center ${sortField === "turnover" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('turnover')" class="sort-btn justify-center w-full uppercase">Turnover ${sortIndicator("turnover")}</button></th>
+          <th class="px-3 py-3 font-semibold text-center ${sortField === "status" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('status')" class="sort-btn justify-center w-full uppercase">Status ${sortIndicator("status")}</button></th>
           <th class="px-3 py-3 font-semibold text-center no-print">Pengajuan</th>
         </tr>
       `;
 
       document.getElementById("tableFormasiBody").innerHTML = sorted.map(d => {
-        const t = mode === "efficiency" ? d.efficiency : d.optimum;
-        const h = d.organik + d.abdi;
-        const gap = h - t;
-        const st = getStatus(t, h);
+        const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi, gap = h - t, st = getStatus(t, h);
         const trnOpen = scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN");
-        const trnBadge = trnOpen.length
-          ? `<button onclick="switchTab('turnover')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-950 cursor-pointer">${trnOpen.length} org</button>`
-          : `<span class="text-slate-400">-</span>`;
-        const btn = open
-          ? `<button onclick="openModalPengajuanUnit('${d.unit}')" class="px-2.5 py-1 rounded-xl btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">+ Ajukan</button>`
-          : `<button disabled class="px-2.5 py-1 rounded-xl bg-white/60 text-slate-400 border border-white text-[11px] cursor-not-allowed">Ditutup</button>`;
-        return `
-          <tr class="hover:bg-white/75 transition">
-            <td class="px-3 py-2.5 text-slate-500 font-mono">${d.kode}</td>
-            <td class="px-3 py-2.5 font-semibold text-slate-900">${d.unit}</td>
-            ${isRmk ? `<td class="px-3 py-2.5 text-slate-600">${d.wilayah}</td>` : ""}
-            <td class="px-3 py-2.5 text-right font-semibold">${t}</td>
-            <td class="px-3 py-2.5 text-right hcs-cell">${h}</td>
-            ${expandHcsAll ? `<td class="px-3 py-2.5 text-right hcs-sub-cell">${d.organik}</td><td class="px-3 py-2.5 text-right hcs-sub-cell">${d.abdi}</td>` : ""}
-            <td class="px-3 py-2.5 text-right">${t ? ((h / t) * 100).toFixed(1) : "0.0"}%</td>
-            <td class="px-3 py-2.5 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td>
-            <td class="px-3 py-2.5 text-center">${trnBadge}</td>
-            <td class="px-3 py-2.5 text-center">${badgeStatusFormasi(st)}</td>
-            <td class="px-3 py-2.5 text-center no-print">${btn}</td>
-          </tr>
-        `;
+        const trnBadge = trnOpen.length ? `<button onclick="switchTab('turnover')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-950 cursor-pointer">${trnOpen.length} org</button>` : `<span class="text-slate-400">-</span>`;
+        const btn = open ? `<button onclick="openModalPengajuanUnit('${d.unit}')" class="px-2.5 py-1 rounded-xl btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">+ Ajukan</button>` : `<button disabled class="px-2.5 py-1 rounded-xl bg-white/60 text-slate-400 border border-white text-[11px] cursor-not-allowed">Ditutup</button>`;
+        return `<tr class="hover:bg-white/75 transition"><td class="px-3 py-2.5 text-slate-500 font-mono">${d.kode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${d.unit}</td>${isRmk ? `<td class="px-3 py-2.5 text-slate-600">${d.wilayah}</td>` : ""}<td class="px-3 py-2.5 text-right font-semibold">${t}</td><td class="px-3 py-2.5 text-right hcs-cell">${h}</td>${expandHcsAll ? `<td class="px-3 py-2.5 text-right hcs-sub-cell">${d.organik}</td><td class="px-3 py-2.5 text-right hcs-sub-cell">${d.abdi}</td>` : ""}<td class="px-3 py-2.5 text-right">${t ? ((h / t) * 100).toFixed(1) : "0.0"}%</td><td class="px-3 py-2.5 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td><td class="px-3 py-2.5 text-center">${trnBadge}</td><td class="px-3 py-2.5 text-center">${badgeStatusFormasi(st)}</td><td class="px-3 py-2.5 text-center no-print">${btn}</td></tr>`;
       }).join("");
 
-      const kontrak = scopedTrn.filter(t => t.kategori === "KONTRAK_HABIS");
-      const resign = scopedTrn.filter(t => t.kategori === "RESIGN_LALU");
-      const flNonFl = scopedTrn.filter(t => t.kategori === "FL_TO_NONFL");
+      const kontrak = scopedTrn.filter(t => t.kategori === "KONTRAK_HABIS"), resign = scopedTrn.filter(t => t.kategori === "RESIGN_LALU"), flNonFl = scopedTrn.filter(t => t.kategori === "FL_TO_NONFL");
       document.getElementById("countKontrakHabis").textContent = kontrak.length;
       document.getElementById("countResignLalu").textContent = resign.length;
       document.getElementById("countFlToNonFl").textContent = flNonFl.length;
@@ -1029,24 +848,14 @@
       document.getElementById("rekapTotalAcc").textContent = `${rekapAcc} Kandidat`;
       document.getElementById("rekapTotalBiaya").textContent = `${formatRupiah(rekapProj * tarif)} / ${formatRupiah(rekapAcc * tarif)}`;
 
-      document.getElementById("tablePengajuanBody").innerHTML = rekapRows.length ? rekapRows.map(r => `
-        <tr class="hover:bg-white/75 transition">
-          <td class="px-3 py-3 font-mono text-slate-500">${r.id}</td>
-          <td class="px-3 py-3">${r.periode}</td>
-          <td class="px-3 py-3 font-semibold text-slate-900">${r.unit}${isRmk ? `<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span>` : ""}</td>
-          <td class="px-3 py-3 text-center font-semibold">${r.jumlah}</td>
-          <td class="px-3 py-3 text-center font-bold text-indigo-700 bg-indigo-500/5">${r.proyeksiPsikotes}</td>
-          <td class="px-3 py-3 text-center font-bold text-teal-800 bg-teal-500/5">${r.accAdmin}</td>
-          <td class="px-3 py-3 text-slate-700 leading-relaxed">${r.rincian || "-"}</td>
-          <td class="px-3 py-3 text-center">${badgeApproval(r.status)}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada pengajuan pada cakupan ini.</td></tr>`;
+      document.getElementById("tablePengajuanBody").innerHTML = rekapRows.length ? rekapRows.map(r => {
+        const rincianHtml = String(r.rincian || "-").replace(/(https?:\/\/[^\s\]]+)/g, `<a href="$1" target="_blank" class="text-sky-700 underline font-medium">Buka Lampiran</a>`);
+        return `<tr class="hover:bg-white/75 transition"><td class="px-3 py-3 font-mono text-slate-500">${r.id}</td><td class="px-3 py-3">${r.periode}</td><td class="px-3 py-3 font-semibold text-slate-900">${r.unit}${isRmk ? `<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span>` : ""}</td><td class="px-3 py-3 text-center font-semibold">${r.jumlah}</td><td class="px-3 py-3 text-center font-bold text-indigo-700 bg-indigo-500/5">${r.proyeksiPsikotes}</td><td class="px-3 py-3 text-center font-bold text-teal-800 bg-teal-500/5">${r.accAdmin}</td><td class="px-3 py-3 text-slate-700 leading-relaxed">${rincianHtml}</td><td class="px-3 py-3 text-center">${badgeApproval(r.status)}</td></tr>`;
+      }).join("") : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada pengajuan pada cakupan ini.</td></tr>`;
 
       const ctx1 = document.getElementById("wilayahChart").getContext("2d");
       if (wilayahChartInstance) wilayahChartInstance.destroy();
-      let chartLabels = [];
-      let chartTarget = [];
-      let chartHcs = [];
+      let chartLabels = [], chartTarget = [], chartHcs = [];
       if (isRmk && scope === "ALL") {
         const wList = ["Wilayah 1", "Wilayah 2", "Wilayah 3", "Wilayah 4", "Wilayah 5"];
         chartLabels = wList;
@@ -1058,41 +867,19 @@
         chartTarget = chartUnits.map(d => mode === "efficiency" ? d.efficiency : d.optimum);
         chartHcs = chartUnits.map(d => d.organik + d.abdi);
       }
-
       wilayahChartInstance = new Chart(ctx1, {
-        type: "bar",
-        plugins: [chartShadowPlugin],
-        data: {
-          labels: chartLabels,
-          datasets: [
-            { label: `MPP ${mode === "efficiency" ? "Efficiency" : "Optimum"}`, data: chartTarget, backgroundColor: makeGrad(ctx1, "#e2e8f0", "#94a3b8"), borderRadius: 8, borderSkipped: false },
-            { label: "Eksisting HCS", data: chartHcs, backgroundColor: makeGrad(ctx1, "#fb923c", "#c2410c"), borderRadius: 8, borderSkipped: false }
-          ]
-        },
+        type: "bar", plugins: [chartShadowPlugin],
+        data: { labels: chartLabels, datasets: [{ label: `MPP ${mode === "efficiency" ? "Efficiency" : "Optimum"}`, data: chartTarget, backgroundColor: makeGrad(ctx1, "#e2e8f0", "#94a3b8"), borderRadius: 8, borderSkipped: false }, { label: "Eksisting HCS", data: chartHcs, backgroundColor: makeGrad(ctx1, "#fb923c", "#c2410c"), borderRadius: 8, borderSkipped: false }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
       });
 
       const byM = {};
-      scopedReq.forEach(r => {
-        if (!byM[r.periode]) byM[r.periode] = { k: 0, p: 0, a: 0 };
-        byM[r.periode].k += r.jumlah || 0;
-        byM[r.periode].p += r.proyeksiPsikotes || 0;
-        byM[r.periode].a += r.accAdmin || 0;
-      });
-      const mLabels = Object.keys(byM).sort();
-      const ctx2 = document.getElementById("bulananChart").getContext("2d");
+      scopedReq.forEach(r => { if (!byM[r.periode]) byM[r.periode] = { k: 0, p: 0, a: 0 }; byM[r.periode].k += r.jumlah || 0; byM[r.periode].p += r.proyeksiPsikotes || 0; byM[r.periode].a += r.accAdmin || 0; });
+      const mLabels = Object.keys(byM).sort(), ctx2 = document.getElementById("bulananChart").getContext("2d");
       if (bulananChartInstance) bulananChartInstance.destroy();
       bulananChartInstance = new Chart(ctx2, {
-        type: "bar",
-        plugins: [chartShadowPlugin],
-        data: {
-          labels: mLabels,
-          datasets: [
-            { label: "Kebutuhan", data: mLabels.map(k => byM[k].k), backgroundColor: makeGrad(ctx2, "#cbd5e1", "#64748b"), borderRadius: 8, borderSkipped: false },
-            { label: "Proyeksi (1:3)", data: mLabels.map(k => byM[k].p), backgroundColor: makeGrad(ctx2, "#2563eb", "#0f3d5e"), borderRadius: 8, borderSkipped: false },
-            { label: "ACC Admin", data: mLabels.map(k => byM[k].a), backgroundColor: makeGrad(ctx2, "#14b8a6", "#0f766e"), borderRadius: 8, borderSkipped: false }
-          ]
-        },
+        type: "bar", plugins: [chartShadowPlugin],
+        data: { labels: mLabels, datasets: [{ label: "Kebutuhan", data: mLabels.map(k => byM[k].k), backgroundColor: makeGrad(ctx2, "#cbd5e1", "#64748b"), borderRadius: 8, borderSkipped: false }, { label: "Proyeksi (1:3)", data: mLabels.map(k => byM[k].p), backgroundColor: makeGrad(ctx2, "#2563eb", "#0f3d5e"), borderRadius: 8, borderSkipped: false }, { label: "ACC Admin", data: mLabels.map(k => byM[k].a), backgroundColor: makeGrad(ctx2, "#14b8a6", "#0f766e"), borderRadius: 8, borderSkipped: false }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
       });
     }
@@ -1102,52 +889,26 @@
       return `
         <div class="candidate-row bg-white/75 border border-white rounded-2xl p-3 space-y-2.5 shadow-2xs" data-trn-id="${prefill.trnId || ""}">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
-            <div class="sm:col-span-4">
-              <label class="block text-[10px] text-slate-500 mb-0.5">Jenis Kebutuhan</label>
-              <select class="row-jenis w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none">
-                <option value="Replacement" ${j === "Replacement" ? "selected" : ""}>Replacement</option>
-                <option value="Pemenuhan Gap Formasi" ${j === "Pemenuhan Gap Formasi" ? "selected" : ""}>Pemenuhan Gap Formasi</option>
-                <option value="Pengajuan FL - Non FL Non Program" ${j === "Pengajuan FL - Non FL Non Program" ? "selected" : ""}>Pengajuan FL - Non FL Non Program</option>
-              </select>
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[10px] text-slate-500 mb-0.5">Nama Digantikan</label>
-              <input type="text" class="row-nama w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" value="${prefill.nama || ""}" required />
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[10px] text-slate-500 mb-0.5">Alasan</label>
-              <input type="text" class="row-alasan w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" value="${prefill.alasan || ""}" required />
-            </div>
-            <div class="sm:col-span-1 flex sm:justify-end sm:pt-4">
-              <button type="button" onclick="removeCandidateRow(this)" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">×</button>
-            </div>
+            <div class="sm:col-span-4"><label class="block text-[10px] text-slate-500 mb-0.5">Jenis Kebutuhan</label><select class="row-jenis w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none"><option value="Replacement" ${j === "Replacement" ? "selected" : ""}>Replacement</option><option value="Pemenuhan Gap Formasi" ${j === "Pemenuhan Gap Formasi" ? "selected" : ""}>Pemenuhan Gap Formasi</option><option value="Pengajuan FL - Non FL Non Program" ${j === "Pengajuan FL - Non FL Non Program" ? "selected" : ""}>Pengajuan FL - Non FL Non Program</option></select></div>
+            <div class="sm:col-span-3"><label class="block text-[10px] text-slate-500 mb-0.5">Nama Digantikan</label><input type="text" class="row-nama w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" value="${prefill.nama || ""}" required /></div>
+            <div class="sm:col-span-4"><label class="block text-[10px] text-slate-500 mb-0.5">Alasan</label><input type="text" class="row-alasan w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" value="${prefill.alasan || ""}" required /></div>
+            <div class="sm:col-span-1 flex sm:justify-end sm:pt-4"><button type="button" onclick="removeCandidateRow(this)" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">×</button></div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200/50">
-            <div>
-              <label class="block text-[10px] text-slate-500 mb-0.5">Nomor Memo Landasan <span class="text-slate-400">(Opsional)</span></label>
-              <input type="text" class="row-no-memo w-full bg-white/90 border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" placeholder="Contoh: 0123/DIR-HCA/M/2026" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-500 mb-0.5">Upload Dokumen Landasan <span class="text-slate-400">(Opsional)</span></label>
-              <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="row-dokumen w-full bg-white/90 border border-slate-200 rounded-xl px-2 py-1 text-[10px] text-slate-600 file:mr-2 file:py-0.5 file:px-2 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:text-[10px] file:font-semibold file:cursor-pointer" />
-            </div>
+            <div><label class="block text-[10px] text-slate-500 mb-0.5">Nomor Memo Landasan <span class="text-slate-400">(Opsional)</span></label><input type="text" class="row-no-memo w-full bg-white/90 border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" placeholder="Contoh: 0123/DIR-HCA/M/2026" /></div>
+            <div><label class="block text-[10px] text-slate-500 mb-0.5">Upload Dokumen Landasan <span class="text-slate-400">(Opsional)</span></label><input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="row-dokumen w-full bg-white/90 border border-slate-200 rounded-xl px-2 py-1 text-[10px] text-slate-600 file:mr-2 file:py-0.5 file:px-2 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:text-[10px] file:font-semibold file:cursor-pointer" /></div>
           </div>
         </div>
       `;
     }
 
     function addCandidateRow(prefill = {}) {
-      const div = document.createElement("div");
-      div.innerHTML = createCandidateRowHtml(prefill);
+      const div = document.createElement("div"); div.innerHTML = createCandidateRowHtml(prefill);
       document.getElementById("candidateRowsContainer").appendChild(div.firstElementChild);
       recalcModalTotals();
     }
 
-    function removeCandidateRow(btn) {
-      btn.closest(".candidate-row").remove();
-      recalcModalTotals();
-    }
+    function removeCandidateRow(btn) { btn.closest(".candidate-row").remove(); recalcModalTotals(); }
 
     function recalcModalTotals() {
       const total = document.querySelectorAll("#candidateRowsContainer .candidate-row").length;
@@ -1155,60 +916,57 @@
       document.getElementById("autoTotalKebutuhan").textContent = `${total} Orang`;
       document.getElementById("autoTotalProyeksi").textContent = `${total * 3} Kandidat`;
       document.getElementById("autoTotalBiaya").textContent = formatRupiah(total * 3 * tarif);
-
       const found = state.formasi.find(d => d.unit === activeModalUnit);
       const badge = document.getElementById("kuotaFlagBadge");
       if (found) {
         const target = state.config.mppAcuan === "efficiency" ? found.efficiency : found.optimum;
-        const proj = found.organik + found.abdi + total;
-        const over = proj > target;
+        const proj = found.organik + found.abdi + total, over = proj > target;
         badge.textContent = `${over ? "Over Kuota" : "Dalam Kuota"} (${proj}/${target})`;
-        badge.className = over
-          ? "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-800 border border-rose-300/70"
-          : "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-900 border border-emerald-300/70";
+        badge.className = over ? "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-800 border border-rose-300/70" : "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-900 border border-emerald-300/70";
       }
     }
 
     async function openModalPengajuanUnit(unitName) {
       state = await apiFetchState();
       if (!state.config.periodeDibuka) return showToast("Periode pengajuan telah ditutup.");
-      const isRmk = currentRole === "RMK_PUSAT";
-      const found = state.formasi.find(d => d.unit === unitName && (isRmk || d.wilayah === ROLE_WILAYAH[currentRole]));
+      const isRmk = currentRole === "RMK_PUSAT", scope = ROLE_WILAYAH[currentRole] || "ALL";
+      const found = state.formasi.find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope));
       if (!found) return showToast("Akses unit ditolak.");
 
       activeModalUnit = unitName;
       document.getElementById("reqUnitDisplay").value = `${found.unit} (${found.wilayah})`;
       document.getElementById("reqUnitHidden").value = found.unit;
-
-      const target = state.config.mppAcuan === "efficiency" ? found.efficiency : found.optimum;
-      const hcs = found.organik + found.abdi;
+      const target = state.config.mppAcuan === "efficiency" ? found.efficiency : found.optimum, hcs = found.organik + found.abdi;
       document.getElementById("sisaKuotaHint").textContent = `Acuan: ${target} • HCS: ${hcs} (Org ${found.organik} + Abdi ${found.abdi}) • Gap: ${hcs - target}`;
 
       const trnOpen = state.turnover.filter(t => t.unit === found.unit && t.status === "OPEN");
-      const container = document.getElementById("candidateRowsContainer");
-      container.innerHTML = "";
-      document.getElementById("modalTurnoverBanner").textContent = trnOpen.length
-        ? `Memuat ${trnOpen.length} turnover aktif (dilindungi cek duplikasi saat kirim).`
-        : "Tidak ada turnover aktif tersisa • Isi kebutuhan manual.";
-
+      const container = document.getElementById("candidateRowsContainer"); container.innerHTML = "";
+      document.getElementById("modalTurnoverBanner").textContent = trnOpen.length ? `Memuat ${trnOpen.length} turnover aktif (dilindungi cek duplikasi saat kirim).` : "Tidak ada turnover aktif tersisa • Isi kebutuhan manual.";
       if (trnOpen.length) {
         trnOpen.forEach(t => {
-          const alasan = t.kategori === "KONTRAK_HABIS"
-            ? `Habis kontrak • ${t.jabatan || ""} (${t.tanggal})`
-            : t.kategori === "RESIGN_LALU"
-              ? `Resign • ${t.jabatan || ""} (${t.tanggal})`
-              : `FL → Non-FL: ${t.statusPerubahan}${t.jabatanBaru && t.jabatanBaru !== "-" ? " → " + t.jabatanBaru : ""} (${t.tanggal})`;
+          const alasan = t.kategori === "KONTRAK_HABIS" ? `Habis kontrak • ${t.jabatan || ""} (${t.tanggal})` : t.kategori === "RESIGN_LALU" ? `Resign • ${t.jabatan || ""} (${t.tanggal})` : `FL → Non-FL: ${t.statusPerubahan}${t.jabatanBaru && t.jabatanBaru !== "-" ? " → " + t.jabatanBaru : ""} (${t.tanggal})`;
           addCandidateRow({ trnId: t.id, jenis: "Replacement", nama: t.nama, alasan });
         });
-      } else {
-        addCandidateRow({ jenis: "Pemenuhan Gap Formasi" });
-      }
-
+      } else addCandidateRow({ jenis: "Pemenuhan Gap Formasi" });
       recalcModalTotals();
       document.getElementById("modalPengajuan").classList.remove("hidden");
     }
 
     function closeModalPengajuan() { document.getElementById("modalPengajuan").classList.add("hidden"); }
+
+    function fileToBase64Obj(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.size > 5 * 1024 * 1024) return reject(new Error(`Ukuran file ${file.name} melebihi 5 MB.`));
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          resolve({ name: file.name, mimeType: file.type || "application/octet-stream", base64: res.includes(",") ? res.split(",")[1] : res });
+        };
+        reader.onerror = () => reject(new Error(`Gagal membaca file ${file.name}.`));
+        reader.readAsDataURL(file);
+      });
+    }
 
     async function submitPengajuan(e) {
       e.preventDefault();
@@ -1217,50 +975,35 @@
       if (!rows.length) return showToast("Minimal 1 baris kebutuhan diperlukan.");
 
       const btn = document.getElementById("btnSubmitReq");
-      isSubmitting = true;
-      btn.disabled = true;
-      btn.textContent = "Menyimpan ke Spreadsheet...";
+      isSubmitting = true; btn.disabled = true; btn.textContent = "Mengunggah & menyimpan...";
 
       try {
         const unitName = document.getElementById("reqUnitHidden").value;
         const unitObj = state.formasi.find(d => d.unit === unitName);
         const periode = document.getElementById("reqPeriode").value;
         const trnIds = rows.map(r => r.dataset.trnId).filter(Boolean);
-
-        const items = rows.map(row => {
+        const items = [];
+        for (const row of rows) {
           const fi = row.querySelector(".row-dokumen");
-          const doc = fi && fi.files && fi.files[0] ? fi.files[0].name : "";
-          const memo = row.querySelector(".row-no-memo").value.trim();
-          return `[${row.querySelector(".row-jenis").value}] ${row.querySelector(".row-nama").value.trim()} (${row.querySelector(".row-alasan").value.trim()})${memo ? " • Memo: " + memo : ""}${doc ? " [" + doc + "]" : ""}`;
-        });
-
-        const apiRes = await apiPostAction({
-          action: "submitPengajuan",
-          actor: currentRole,
-          periode,
-          unit: unitName,
-          wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole],
-          jumlah: items.length,
-          rincian: items.join("; "),
-          trnIds
-        });
-
-        if (!apiRes.ok) {
-          showToast(apiRes.error || "Gagal menyimpan ke Spreadsheet.");
-          return;
+          const file = fi && fi.files && fi.files[0] ? fi.files[0] : null;
+          items.push({
+            jenis: row.querySelector(".row-jenis").value,
+            nama: row.querySelector(".row-nama").value.trim(),
+            alasan: row.querySelector(".row-alasan").value.trim(),
+            memo: row.querySelector(".row-no-memo").value.trim(),
+            docName: file ? file.name : "",
+            file: file ? await fileToBase64Obj(file) : null
+          });
         }
-
-        closeModalPengajuan();
-        switchTab("pengajuan");
-        await syncAndRender();
-        showToast(`Pengajuan ${apiRes.id} berhasil tersimpan di Spreadsheet.`);
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSubmitting = false;
-        btn.disabled = false;
-        btn.textContent = "Kirim Pengajuan";
-      }
+        const apiRes = await apiPostAction({
+          action: "submitPengajuan", actor: currentRole, periode, unit: unitName,
+          wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole], jumlah: items.length, items, trnIds
+        });
+        if (!apiRes.ok) { showToast(apiRes.error || "Gagal menyimpan ke Spreadsheet."); return; }
+        closeModalPengajuan(); switchTab("pengajuan"); await syncAndRender();
+        showToast(`Pengajuan ${apiRes.id} & lampiran tersimpan.`);
+      } catch (err) { showToast(err.message || "Koneksi ke Spreadsheet gagal."); }
+      finally { isSubmitting = false; btn.disabled = false; btn.textContent = "Kirim Pengajuan"; }
     }
 
     applySessionVisibility();
