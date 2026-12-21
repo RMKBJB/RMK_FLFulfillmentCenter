@@ -242,9 +242,7 @@
           </select>
 
           <select id="filterPosisiData" onchange="renderAll()" class="text-xs font-medium bg-white/85 border border-white rounded-xl px-3 py-2 outline-none cursor-pointer shadow-2xs">
-            <option value="Desember 2026" selected>Posisi: Des 2026</option>
-            <option value="November 2026">Posisi: Nov 2026</option>
-            <option value="Oktober 2026">Posisi: Okt 2026</option>
+            <option value="">Posisi: Memuat...</option>
           </select>
 
           <select id="filterStatus" onchange="renderAll()" class="text-xs bg-white/85 border border-white rounded-xl px-3 py-2 outline-none cursor-pointer shadow-2xs">
@@ -445,7 +443,7 @@
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 backdrop-blur-md text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15"></div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby3KTtaoQDJEItf1ceupfeAGpGa10TP85uXQwXAjLQQovOTiO9ZBVCU8Va1kV8SoFQL1Q/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzEUGu8xoeVxA1y_xG2ujvh4MX_iNZz9_pYcM-DhaWd_4kTw9KniUigWED-swpKucKljQ/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const SESSION_KEY = "FFC_ACTIVE_ROLE_SESSION";
     const USER_META_KEY = "FFC_USER_META";
@@ -461,12 +459,14 @@
 
     function buildDefaultState() {
       return {
-        config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 },
+        config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650, posisiData: "Desember 2026" },
         formasi: RAW_UNITS.map(([kode, unit, wilayah, optimum, efficiency], idx) => ({
           kode, unit, wilayah, optimum, efficiency,
           organik: idx === 0 ? 4 : Math.max(1, Math.round(optimum * 0.15)),
-          abdi: idx === 0 ? 17 : Math.max(0, Math.round(optimum * 0.72))
+          abdi: idx === 0 ? 17 : Math.max(0, Math.round(optimum * 0.72)),
+          periode: "Des 21.12.2026"
         })),
+        periodeList: ["Des 21.12.2026"],
         turnover: [], pengajuan: [], auditLogs: []
       };
     }
@@ -651,6 +651,18 @@
       showToast(`Export ${filename} berhasil.`);
     }
 
+    function syncPeriodeDropdown() {
+      const sel = document.getElementById("filterPosisiData");
+      const prev = sel.value;
+      const list = Array.isArray(state.periodeList) && state.periodeList.length
+        ? state.periodeList
+        : [state.config?.posisiData || "Desember 2026"];
+      const ordered = [...list].reverse();
+      sel.innerHTML = ordered.map(p => `<option value="${p}">${p}</option>`).join("");
+      if (prev && ordered.includes(prev)) sel.value = prev;
+      else sel.value = ordered[0] || "";
+    }
+
     function getScopedWilayahFilter() {
       if (currentRole === "RMK_PUSAT") return document.getElementById("filterWilayahScope").value || "ALL";
       return ROLE_WILAYAH[currentRole] || "ALL";
@@ -658,11 +670,13 @@
 
     function getScopedFormasi() {
       const scope = getScopedWilayahFilter();
-      const posisi = document.getElementById("filterPosisiData").value;
-      const factor = posisi === "November 2026" ? 0.96 : posisi === "Oktober 2026" ? 0.94 : 1;
-      return state.formasi
-        .filter(d => scope === "ALL" || d.wilayah === scope)
-        .map(d => factor === 1 ? d : ({ ...d, abdi: Math.max(0, Math.round(d.abdi * factor)) }));
+      const selectedPeriode = document.getElementById("filterPosisiData").value;
+      const hasPeriodeCol = state.formasi.some(d => d.periode);
+      return state.formasi.filter(d => {
+        const matchScope = scope === "ALL" || d.wilayah === scope;
+        const matchPeriode = !hasPeriodeCol || !selectedPeriode || d.periode === selectedPeriode;
+        return matchScope && matchPeriode;
+      });
     }
 
     function getStatus(target, hcs) { return hcs < target ? "Kurang" : hcs === target ? "Sesuai" : "Over"; }
@@ -684,9 +698,9 @@
       const scopedTrn = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope);
       const rows = sortFormasiRows(getScopedFormasi(), mode, scopedTrn).map(d => {
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
-        return [d.kode, d.unit, d.wilayah, t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length, getStatus(t, h)];
+        return [d.kode, d.unit, d.wilayah, d.periode || "-", t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length, getStatus(t, h)];
       });
-      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(" ", "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
+      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(" ", "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", "Periode Update", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
     }
 
     function exportTurnoverExcel() {
@@ -758,8 +772,11 @@
       document.getElementById("linkPortalAdmin").classList.toggle("hidden", !isRmk);
       document.getElementById("filterWilayahScope").classList.toggle("hidden", !isRmk);
 
+      syncPeriodeDropdown();
+
       const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan || "optimum", open = Boolean(state.config.periodeDibuka);
-      const posisi = document.getElementById("filterPosisiData").value, tarif = Number(state.config.tarifPsikotes) || 460650;
+      const posisi = document.getElementById("filterPosisiData").value || state.config.posisiData || "Desember 2026";
+      const tarif = Number(state.config.tarifPsikotes) || 460650;
 
       document.getElementById("headerSubtitle").textContent = isRmk
         ? `RMK Pusat • Cakupan: ${scope === "ALL" ? "Semua Wilayah (1–5)" : scope} • Posisi: ${posisi}`
@@ -859,8 +876,8 @@
       if (isRmk && scope === "ALL") {
         const wList = ["Wilayah 1", "Wilayah 2", "Wilayah 3", "Wilayah 4", "Wilayah 5"];
         chartLabels = wList;
-        chartTarget = wList.map(w => state.formasi.filter(d => d.wilayah === w).reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0));
-        chartHcs = wList.map(w => state.formasi.filter(d => d.wilayah === w).reduce((s, d) => s + d.organik + d.abdi, 0));
+        chartTarget = wList.map(w => scopedFormasi.filter(d => d.wilayah === w).reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0));
+        chartHcs = wList.map(w => scopedFormasi.filter(d => d.wilayah === w).reduce((s, d) => s + d.organik + d.abdi, 0));
       } else {
         const chartUnits = scopedFormasi.slice(0, 8);
         chartLabels = chartUnits.map(d => d.unit);
@@ -916,7 +933,7 @@
       document.getElementById("autoTotalKebutuhan").textContent = `${total} Orang`;
       document.getElementById("autoTotalProyeksi").textContent = `${total * 3} Kandidat`;
       document.getElementById("autoTotalBiaya").textContent = formatRupiah(total * 3 * tarif);
-      const found = state.formasi.find(d => d.unit === activeModalUnit);
+      const found = getScopedFormasi().find(d => d.unit === activeModalUnit) || state.formasi.find(d => d.unit === activeModalUnit);
       const badge = document.getElementById("kuotaFlagBadge");
       if (found) {
         const target = state.config.mppAcuan === "efficiency" ? found.efficiency : found.optimum;
@@ -930,7 +947,8 @@
       state = await apiFetchState();
       if (!state.config.periodeDibuka) return showToast("Periode pengajuan telah ditutup.");
       const isRmk = currentRole === "RMK_PUSAT", scope = ROLE_WILAYAH[currentRole] || "ALL";
-      const found = state.formasi.find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope));
+      const found = getScopedFormasi().find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope))
+        || state.formasi.find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope));
       if (!found) return showToast("Akses unit ditolak.");
 
       activeModalUnit = unitName;
