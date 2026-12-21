@@ -51,12 +51,10 @@
     }
     .sort-btn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
     .sort-icon { font-size: 10px; opacity: 0.45; }
-    .sort-active .sort-icon { opacity: 1; color: #0f3d5e; }
   </style>
 </head>
 <body class="min-h-screen pb-12">
 
-  <!-- Gerbang PIN Admin -->
   <div id="adminLockScreen" class="max-w-md mx-auto mt-16 px-4">
     <div class="ios-glass p-6 space-y-4">
       <div class="flex items-center gap-3">
@@ -75,13 +73,12 @@
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white/80 border border-white text-slate-700 font-semibold">← Kembali</a>
-          <button type="submit" class="px-5 py-2 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">Buka Portal Admin</button>
+          <button id="btnUnlockAdmin" type="submit" class="px-5 py-2 rounded-xl btn-3d-navy text-white font-semibold cursor-pointer">Buka Portal Admin</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Workspace Admin -->
   <div id="adminWorkspace" class="hidden">
     <header class="sticky top-0 z-30 bg-white/65 backdrop-blur-xl border-b border-white/80 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.18)]">
       <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -103,17 +100,13 @@
     </header>
 
     <main class="max-w-[1360px] mx-auto px-4 sm:px-6 mt-5 space-y-4">
-
-      <!-- Kontrol Periode & Konfigurasi -->
       <section class="ios-glass p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
         <div class="flex items-center justify-between gap-3 bg-white/65 border border-white rounded-2xl p-3.5">
           <div>
             <p class="text-xs font-bold text-slate-900">Status Periode Pengajuan</p>
             <p id="adminPeriodeDesc" class="text-[11px] text-slate-500">Ditutup — HCBP tidak dapat submit</p>
           </div>
-          <button id="btnTogglePeriodeAdmin" onclick="togglePeriodeAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">
-            Aktifkan
-          </button>
+          <button id="btnTogglePeriodeAdmin" onclick="togglePeriodeAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition">Aktifkan</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 bg-white/65 border border-white rounded-2xl p-3.5">
@@ -128,9 +121,7 @@
             <label class="block text-[11px] font-semibold text-slate-700">Tarif Psikotes (Rp)</label>
             <input id="cfgTarifPsikotes" type="number" min="0" step="50" class="mt-0.5 w-32 text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 outline-none" />
           </div>
-          <button id="btnSaveConfigAdmin" onclick="saveConfigAdmin()" class="mt-4 px-3.5 py-1.5 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
-            Simpan
-          </button>
+          <button id="btnSaveConfigAdmin" onclick="saveConfigAdmin()" class="mt-4 px-3.5 py-1.5 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">Simpan</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -145,20 +136,12 @@
         </div>
       </section>
 
-      <!-- Tabs Admin -->
       <div class="flex flex-wrap items-center gap-1.5 ios-glass p-1.5 rounded-2xl w-fit">
-        <button id="admTabBtnReview" onclick="switchAdminTab('review')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">
-          Review Pengajuan
-        </button>
-        <button id="admTabBtnFormasi" onclick="switchAdminTab('formasi')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
-          Master Formasi (Edit MPP & HCS)
-        </button>
-        <button id="admTabBtnAudit" onclick="switchAdminTab('audit')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
-          Audit Log
-        </button>
+        <button id="admTabBtnReview" onclick="switchAdminTab('review')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">Review Pengajuan</button>
+        <button id="admTabBtnFormasi" onclick="switchAdminTab('formasi')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Master Formasi (Edit MPP & HCS)</button>
+        <button id="admTabBtnAudit" onclick="switchAdminTab('audit')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Audit Log</button>
       </div>
 
-      <!-- Tab Review Pengajuan -->
       <section id="admTabReview" class="ios-glass overflow-hidden">
         <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -192,7 +175,6 @@
         </div>
       </section>
 
-      <!-- Tab Master Formasi -->
       <section id="admTabFormasi" class="ios-glass overflow-hidden hidden">
         <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -215,12 +197,8 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-white/60 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
-                <th class="px-3 py-3 font-semibold">
-                  <button type="button" onclick="toggleAdmSort('kode')" class="sort-btn uppercase">Kode <span id="admSortIcon_kode" class="sort-icon">↕</span></button>
-                </th>
-                <th class="px-3 py-3 font-semibold">
-                  <button type="button" onclick="toggleAdmSort('unit')" class="sort-btn uppercase">Unit Kerja <span id="admSortIcon_unit" class="sort-icon">↕</span></button>
-                </th>
+                <th class="px-3 py-3 font-semibold"><button type="button" onclick="toggleAdmSort('kode')" class="sort-btn uppercase">Kode <span class="sort-icon">↕</span></button></th>
+                <th class="px-3 py-3 font-semibold"><button type="button" onclick="toggleAdmSort('unit')" class="sort-btn uppercase">Unit Kerja <span class="sort-icon">↕</span></button></th>
                 <th class="px-3 py-3 font-semibold">Wilayah</th>
                 <th class="px-3 py-3 font-semibold text-right">MPP Optimum</th>
                 <th class="px-3 py-3 font-semibold text-right">MPP Efficiency</th>
@@ -235,35 +213,25 @@
         </div>
       </section>
 
-      <!-- Tab Audit Log -->
       <section id="admTabAudit" class="ios-glass p-4 hidden">
         <h2 class="text-sm font-bold text-slate-900 mb-3">Audit Log Aktivitas</h2>
         <div id="admAuditList" class="space-y-1.5 text-xs font-mono text-slate-700"></div>
       </section>
-
     </main>
   </div>
 
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl"></div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzd4doqvgBU75bQ_GUH7kyzsLwJZtlaWQztYNdT231tLBRdCewDyA1w7dGA7a2KOnG5ww/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby3KTtaoQDJEItf1ceupfeAGpGa10TP85uXQwXAjLQQovOTiO9ZBVCU8Va1kV8SoFQL1Q/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const ADMIN_UNLOCK_KEY = "FFC_ADMIN_UNLOCKED";
-    const RMK_PIN_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
-
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
         return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] };
-      } catch {
-        return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] };
-      }
+      } catch { return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], turnover: [], pengajuan: [], auditLogs: [] }; }
     }
 
     function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
@@ -272,13 +240,8 @@
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: "GET" });
         const json = await res.json();
-        if (json && json.ok && json.data) {
-          saveState(json.data);
-          return json.data;
-        }
-      } catch (err) {
-        console.warn("Fallback ke localStorage:", err);
-      }
+        if (json && json.ok && json.data) { saveState(json.data); return json.data; }
+      } catch (err) { console.warn("Fallback ke localStorage:", err); }
       return loadState();
     }
 
@@ -291,47 +254,43 @@
       return await res.json();
     }
 
-    let state = loadState();
-    let admSortField = "kode";
-    let admSortDir = "asc";
-    let isSaving = false;
+    let state = loadState(), admSortField = "kode", admSortDir = "asc", isSaving = false;
 
     function showToast(msg) {
       const t = document.getElementById("toastMsg");
-      t.textContent = msg;
-      t.classList.remove("hidden");
+      t.textContent = msg; t.classList.remove("hidden");
       clearTimeout(window._tt);
       window._tt = setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
-    async function syncAdminState() {
-      state = await apiFetchState();
-      renderAdminAll();
-    }
+    async function syncAdminState() { state = await apiFetchState(); renderAdminAll(); }
 
     async function manualAdminRefresh() {
       const btn = document.getElementById("btnAdminRefresh");
-      btn.disabled = true;
-      btn.textContent = "Memuat...";
+      btn.disabled = true; btn.textContent = "Memuat...";
       await syncAdminState();
-      btn.disabled = false;
-      btn.textContent = "Refresh Data";
+      btn.disabled = false; btn.textContent = "Refresh Data";
       showToast("Data disinkronkan dari Spreadsheet.");
     }
 
     async function unlockAdmin(e) {
       e.preventDefault();
       const pin = document.getElementById("adminPinInput").value.trim();
-      const hash = await sha256Hex(pin);
-      if (hash !== RMK_PIN_HASH) {
-        document.getElementById("adminPinError").classList.remove("hidden");
-        return;
-      }
-      sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
-      document.getElementById("adminPinError").classList.add("hidden");
-      document.getElementById("adminLockScreen").classList.add("hidden");
-      document.getElementById("adminWorkspace").classList.remove("hidden");
-      await syncAdminState();
+      const errEl = document.getElementById("adminPinError");
+      const btn = document.getElementById("btnUnlockAdmin");
+      errEl.classList.add("hidden");
+      btn.disabled = true; btn.textContent = "Memverifikasi...";
+
+      try {
+        const res = await apiPostAction({ action: "verifyAdminPin", pin });
+        if (!res.ok) { errEl.textContent = res.error || "PIN tidak valid."; errEl.classList.remove("hidden"); return; }
+        sessionStorage.setItem(ADMIN_UNLOCK_KEY, "1");
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminLockScreen").classList.add("hidden");
+        document.getElementById("adminWorkspace").classList.remove("hidden");
+        await syncAdminState();
+      } catch { errEl.textContent = "Gagal memverifikasi PIN admin."; errEl.classList.remove("hidden"); }
+      finally { btn.disabled = false; btn.textContent = "Buka Portal Admin"; }
     }
 
     function lockAdmin() {
@@ -345,9 +304,7 @@
       ["review", "formasi", "audit"].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
         document.getElementById("admTab" + cap).classList.toggle("hidden", t !== tab);
-        document.getElementById("admTabBtn" + cap).className = t === tab
-          ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer"
-          : "px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer";
+        document.getElementById("admTabBtn" + cap).className = t === tab ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer" : "px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer";
       });
     }
 
@@ -358,74 +315,40 @@
     }
 
     async function togglePeriodeAdmin() {
-      if (isSaving) return;
-      isSaving = true;
-      const btn = document.getElementById("btnTogglePeriodeAdmin");
-      btn.disabled = true;
+      if (isSaving) return; isSaving = true;
+      const btn = document.getElementById("btnTogglePeriodeAdmin"); btn.disabled = true;
       try {
         const nextVal = !Boolean(state.config.periodeDibuka);
-        const res = await apiPostAction({
-          action: "togglePeriode",
-          actor: "RMK_PUSAT",
-          periodeDibuka: nextVal
-        });
+        const res = await apiPostAction({ action: "togglePeriode", actor: "RMK_PUSAT", periodeDibuka: nextVal });
         if (!res.ok) return showToast(res.error || "Gagal mengubah periode.");
-        await syncAdminState();
-        showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSaving = false;
-        btn.disabled = false;
-      }
+        await syncAdminState(); showToast(nextVal ? "Periode pengajuan diaktifkan." : "Periode pengajuan ditutup.");
+      } catch { showToast("Koneksi ke Spreadsheet gagal."); }
+      finally { isSaving = false; btn.disabled = false; }
     }
 
     async function saveConfigAdmin() {
-      if (isSaving) return;
-      isSaving = true;
-      const btn = document.getElementById("btnSaveConfigAdmin");
-      btn.disabled = true;
+      if (isSaving) return; isSaving = true;
+      const btn = document.getElementById("btnSaveConfigAdmin"); btn.disabled = true;
       try {
         const mppAcuan = document.getElementById("cfgMppAcuan").value;
         const tarifPsikotes = Math.max(0, Number(document.getElementById("cfgTarifPsikotes").value) || 460650);
-        const res = await apiPostAction({
-          action: "updateConfig",
-          actor: "RMK_PUSAT",
-          mppAcuan,
-          tarifPsikotes
-        });
+        const res = await apiPostAction({ action: "updateConfig", actor: "RMK_PUSAT", mppAcuan, tarifPsikotes });
         if (!res.ok) return showToast(res.error || "Gagal menyimpan konfigurasi.");
-        await syncAdminState();
-        showToast("Konfigurasi tersimpan di Spreadsheet.");
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSaving = false;
-        btn.disabled = false;
-      }
+        await syncAdminState(); showToast("Konfigurasi tersimpan di Spreadsheet.");
+      } catch { showToast("Koneksi ke Spreadsheet gagal."); }
+      finally { isSaving = false; btn.disabled = false; }
     }
 
     async function saveReviewRow(reqId) {
-      if (isSaving) return;
-      isSaving = true;
+      if (isSaving) return; isSaving = true;
       try {
         const acc = Math.max(0, Number(document.getElementById(`acc_${reqId}`).value) || 0);
         const status = document.getElementById(`st_${reqId}`).value;
-        const res = await apiPostAction({
-          action: "updateReview",
-          actor: "RMK_PUSAT",
-          id: reqId,
-          accAdmin: acc,
-          status
-        });
+        const res = await apiPostAction({ action: "updateReview", actor: "RMK_PUSAT", id: reqId, accAdmin: acc, status });
         if (!res.ok) return showToast(res.error || "Gagal menyimpan review.");
-        await syncAdminState();
-        showToast(`Review ${reqId} tersimpan.`);
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSaving = false;
-      }
+        await syncAdminState(); showToast(`Review ${reqId} tersimpan.`);
+      } catch { showToast("Koneksi ke Spreadsheet gagal."); }
+      finally { isSaving = false; }
     }
 
     function readMppRowInputs(kode) {
@@ -439,128 +362,55 @@
     }
 
     async function saveSingleMpp(kode) {
-      if (isSaving) return;
-      isSaving = true;
+      if (isSaving) return; isSaving = true;
       try {
-        const row = readMppRowInputs(kode);
-        const res = await apiPostAction({
-          action: "updateMppSingle",
-          actor: "RMK_PUSAT",
-          row
-        });
+        const res = await apiPostAction({ action: "updateMppSingle", actor: "RMK_PUSAT", row: readMppRowInputs(kode) });
         if (!res.ok) return showToast(res.error || `Gagal menyimpan ${kode}.`);
-        await syncAdminState();
-        showToast(`Formasi ${kode} tersimpan.`);
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSaving = false;
-      }
+        await syncAdminState(); showToast(`Formasi ${kode} tersimpan.`);
+      } catch { showToast("Koneksi ke Spreadsheet gagal."); }
+      finally { isSaving = false; }
     }
 
     async function saveAllMppChanges() {
-      if (isSaving) return;
-      isSaving = true;
-      const btn = document.getElementById("btnSaveAllMpp");
-      btn.disabled = true;
-      btn.textContent = "Menyimpan...";
+      if (isSaving) return; isSaving = true;
+      const btn = document.getElementById("btnSaveAllMpp"); btn.disabled = true; btn.textContent = "Menyimpan...";
       try {
-        const rows = state.formasi
-          .map(d => document.getElementById(`opt_${d.kode}`) ? readMppRowInputs(d.kode) : null)
-          .filter(Boolean);
-        const res = await apiPostAction({
-          action: "updateMppBulk",
-          actor: "RMK_PUSAT",
-          rows
-        });
+        const rows = state.formasi.map(d => document.getElementById(`opt_${d.kode}`) ? readMppRowInputs(d.kode) : null).filter(Boolean);
+        const res = await apiPostAction({ action: "updateMppBulk", actor: "RMK_PUSAT", rows });
         if (!res.ok) return showToast(res.error || "Gagal menyimpan perubahan massal.");
-        await syncAdminState();
-        showToast(`Berhasil menyimpan ${res.updatedCount || rows.length} unit kerja.`);
-      } catch {
-        showToast("Koneksi ke Spreadsheet gagal.");
-      } finally {
-        isSaving = false;
-        btn.disabled = false;
-        btn.textContent = "Simpan Semua Perubahan Formasi";
-      }
+        await syncAdminState(); showToast(`Berhasil menyimpan ${res.updatedCount || rows.length} unit kerja.`);
+      } catch { showToast("Koneksi ke Spreadsheet gagal."); }
+      finally { isSaving = false; btn.disabled = false; btn.textContent = "Simpan Semua Perubahan Formasi"; }
     }
 
     function renderAdminAll() {
       const open = Boolean(state.config.periodeDibuka);
-      document.getElementById("adminPeriodeDesc").textContent = open
-        ? "Dibuka — HCBP dapat mengajukan kebutuhan"
-        : "Ditutup — HCBP tidak dapat submit";
-
+      document.getElementById("adminPeriodeDesc").textContent = open ? "Dibuka — HCBP dapat mengajukan kebutuhan" : "Ditutup — HCBP tidak dapat submit";
       const btnP = document.getElementById("btnTogglePeriodeAdmin");
       btnP.textContent = open ? "Tutup Periode" : "Aktifkan";
-      btnP.className = open
-        ? "px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-950 border border-amber-300 cursor-pointer"
-        : "px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer";
-
+      btnP.className = open ? "px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-950 border border-amber-300 cursor-pointer" : "px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer";
       document.getElementById("cfgMppAcuan").value = state.config.mppAcuan || "optimum";
       document.getElementById("cfgTarifPsikotes").value = Number(state.config.tarifPsikotes) || 460650;
-
-      const totalProj = state.pengajuan.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
-      const totalAcc = state.pengajuan.reduce((s, r) => s + (Number(r.accAdmin) || 0), 0);
-      document.getElementById("adminSumProyeksi").textContent = totalProj;
-      document.getElementById("adminSumAcc").textContent = totalAcc;
+      document.getElementById("adminSumProyeksi").textContent = state.pengajuan.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
+      document.getElementById("adminSumAcc").textContent = state.pengajuan.reduce((s, r) => s + (Number(r.accAdmin) || 0), 0);
 
       const stFilter = document.getElementById("admFilterStatus").value;
       const revRows = state.pengajuan.filter(r => stFilter === "ALL" || r.status === stFilter);
-      document.getElementById("admReviewBody").innerHTML = revRows.length ? revRows.map(r => `
-        <tr class="hover:bg-white/75">
-          <td class="px-3 py-2.5 font-mono text-slate-500">${r.id}</td>
-          <td class="px-3 py-2.5">${r.periode}</td>
-          <td class="px-3 py-2.5 font-semibold text-slate-900">${r.unit}<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span></td>
-          <td class="px-3 py-2.5 text-center font-semibold">${r.jumlah}</td>
-          <td class="px-3 py-2.5 text-center font-bold text-indigo-700">${r.proyeksiPsikotes}</td>
-          <td class="px-3 py-2.5 text-center">
-            <input id="acc_${r.id}" type="number" min="0" value="${r.accAdmin || 0}" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold" />
-          </td>
-          <td class="px-3 py-2.5 text-slate-700 max-w-xs">${r.rincian || "-"}</td>
-          <td class="px-3 py-2.5 text-center">
-            <select id="st_${r.id}" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs">
-              <option value="Menunggu Review" ${r.status === "Menunggu Review" ? "selected" : ""}>Menunggu Review</option>
-              <option value="Disetujui" ${r.status === "Disetujui" ? "selected" : ""}>Disetujui</option>
-              <option value="Ditolak" ${r.status === "Ditolak" ? "selected" : ""}>Ditolak</option>
-            </select>
-          </td>
-          <td class="px-3 py-2.5 text-center">
-            <button onclick="saveReviewRow('${r.id}')" class="px-3 py-1 rounded-lg btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">Simpan</button>
-          </td>
-        </tr>
-      `).join("") : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada pengajuan.</td></tr>`;
+      document.getElementById("admReviewBody").innerHTML = revRows.length ? revRows.map(r => {
+        const rincianHtml = String(r.rincian || "-").replace(/(https?:\/\/[^\s\]]+)/g, `<a href="$1" target="_blank" class="text-sky-700 underline font-medium">Buka Lampiran</a>`);
+        return `<tr class="hover:bg-white/75"><td class="px-3 py-2.5 font-mono text-slate-500">${r.id}</td><td class="px-3 py-2.5">${r.periode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${r.unit}<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span></td><td class="px-3 py-2.5 text-center font-semibold">${r.jumlah}</td><td class="px-3 py-2.5 text-center font-bold text-indigo-700">${r.proyeksiPsikotes}</td><td class="px-3 py-2.5 text-center"><input id="acc_${r.id}" type="number" min="0" value="${r.accAdmin || 0}" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold" /></td><td class="px-3 py-2.5 text-slate-700 max-w-xs">${rincianHtml}</td><td class="px-3 py-2.5 text-center"><select id="st_${r.id}" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs"><option value="Menunggu Review" ${r.status === "Menunggu Review" ? "selected" : ""}>Menunggu Review</option><option value="Disetujui" ${r.status === "Disetujui" ? "selected" : ""}>Disetujui</option><option value="Ditolak" ${r.status === "Ditolak" ? "selected" : ""}>Ditolak</option></select></td><td class="px-3 py-2.5 text-center"><button onclick="saveReviewRow('${r.id}')" class="px-3 py-1 rounded-lg btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
+      }).join("") : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada pengajuan.</td></tr>`;
 
-      const q = (document.getElementById("admSearchUnit").value || "").toLowerCase();
-      const fw = document.getElementById("admFilterWilayah").value;
-      const mult = admSortDir === "asc" ? 1 : -1;
-      const fRows = state.formasi
-        .filter(d => (fw === "ALL" || d.wilayah === fw) && (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q)))
+      const q = (document.getElementById("admSearchUnit").value || "").toLowerCase(), fw = document.getElementById("admFilterWilayah").value, mult = admSortDir === "asc" ? 1 : -1;
+      const fRows = state.formasi.filter(d => (fw === "ALL" || d.wilayah === fw) && (d.unit.toLowerCase().includes(q) || d.kode.toLowerCase().includes(q)))
         .sort((a, b) => admSortField === "unit" ? a.unit.localeCompare(b.unit) * mult : a.kode.localeCompare(b.kode) * mult);
-
       document.getElementById("admFormasiBody").innerHTML = fRows.map(d => {
         const hcs = (Number(d.organik) || 0) + (Number(d.abdi) || 0);
-        return `
-          <tr class="hover:bg-white/75">
-            <td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td>
-            <td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td>
-            <td class="px-3 py-2 text-slate-600">${d.wilayah}</td>
-            <td class="px-3 py-2 text-right"><input id="opt_${d.kode}" type="number" min="0" value="${d.optimum}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
-            <td class="px-3 py-2 text-right"><input id="eff_${d.kode}" type="number" min="0" value="${d.efficiency}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
-            <td class="px-3 py-2 text-right"><input id="org_${d.kode}" type="number" min="0" value="${d.organik}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
-            <td class="px-3 py-2 text-right"><input id="abd_${d.kode}" type="number" min="0" value="${d.abdi}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td>
-            <td class="px-3 py-2 text-right hcs-cell">${hcs}</td>
-            <td class="px-3 py-2 text-center">
-              <button onclick="saveSingleMpp('${d.kode}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button>
-            </td>
-          </tr>
-        `;
+        return `<tr class="hover:bg-white/75"><td class="px-3 py-2 font-mono text-slate-500">${d.kode}</td><td class="px-3 py-2 font-semibold text-slate-900">${d.unit}</td><td class="px-3 py-2 text-slate-600">${d.wilayah}</td><td class="px-3 py-2 text-right"><input id="opt_${d.kode}" type="number" min="0" value="${d.optimum}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="eff_${d.kode}" type="number" min="0" value="${d.efficiency}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="org_${d.kode}" type="number" min="0" value="${d.organik}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right"><input id="abd_${d.kode}" type="number" min="0" value="${d.abdi}" class="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1 text-right" /></td><td class="px-3 py-2 text-right hcs-cell">${hcs}</td><td class="px-3 py-2 text-center"><button onclick="saveSingleMpp('${d.kode}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
       }).join("");
 
       const logs = state.auditLogs || [];
-      document.getElementById("admAuditList").innerHTML = logs.length
-        ? logs.map(l => `<div class="px-3 py-2 rounded-xl bg-white/75 border border-white">${l}</div>`).join("")
-        : `<div class="text-slate-400">Belum ada audit log.</div>`;
+      document.getElementById("admAuditList").innerHTML = logs.length ? logs.map(l => `<div class="px-3 py-2 rounded-xl bg-white/75 border border-white">${l}</div>`).join("") : `<div class="text-slate-400">Belum ada audit log.</div>`;
     }
 
     if (sessionStorage.getItem(ADMIN_UNLOCK_KEY) === "1") {
