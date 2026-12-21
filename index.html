@@ -452,10 +452,16 @@
     const RAW_UNITS = [
       ["UNIT-001","BUAH BATU","Wilayah 1",22,23],["UNIT-002","CIANJUR","Wilayah 1",33,32],["UNIT-003","CIMAHI","Wilayah 1",28,27],["UNIT-004","KARAWANG","Wilayah 1",29,30],["UNIT-005","BANDUNG BARAT","Wilayah 1",40,38],["UNIT-006","KABUPATEN SUKABUMI","Wilayah 1",36,32],["UNIT-007","PURWAKARTA","Wilayah 1",25,23],["UNIT-008","TAMAN SARI","Wilayah 1",35,35],["UNIT-009","UTAMA BANDUNG","Wilayah 1",54,50],["UNIT-010","MAJALAYA","Wilayah 1",19,18],["UNIT-011","SOREANG","Wilayah 1",33,33],["UNIT-012","SUBANG","Wilayah 1",31,30],["UNIT-013","SUCI","Wilayah 1",27,25],["UNIT-014","SUKABUMI","Wilayah 1",22,20],["UNIT-015","SUKAJADI","Wilayah 1",18,16],
       ["UNIT-017","BEKASI","Wilayah 2",48,49],["UNIT-018","BOGOR","Wilayah 2",29,29],["UNIT-019","CIBINONG","Wilayah 2",48,50],["UNIT-020","CIKARANG","Wilayah 2",40,40],["UNIT-021","DEPOK","Wilayah 2",38,34],["UNIT-022","GAJAH MADA","Wilayah 2",14,14],["UNIT-023","HASYIM ASHARI","Wilayah 2",10,9],["UNIT-024","KEBAYORAN BARU","Wilayah 2",14,15],["UNIT-025","KHUSUS JAKARTA","Wilayah 2",16,13],["UNIT-026","RASUNA SAID","Wilayah 2",8,7],["UNIT-027","RAWAMANGUN","Wilayah 2",12,14],["UNIT-028","S. PARMAN","Wilayah 2",8,8],["UNIT-029","DAAN MOGOT","Wilayah 2",10,10],
-      ["UNIT-030","BANJAR","Wilayah 3",13,13],["UNIT-031","CIAMIS","Wilayah 3",32,31],["UNIT-032","CIREBON","Wilayah 3",29,27],["UNIT-033","GARUT","Wilayah 3",39,40],["UNIT-034","INDRAMAYU","Wilayah 3",26,27],["UNIT-035","KUNINGAN","Wilayah 3",25,27],["UNIT-036","PANGANDARAN","Wilayah 3",13,10],["UNIT-037","PATROL","Wilayah 3",16,14],["UNIT-038","SUMBER","Wilayah 3",32,35],["UNIT-039","SUMEDANG","Wilayah 3",33,29],["UNIT-040","TASIKMALAYA","Wilayah 3",26,26],["UNIT-041","MAJALENGKA","Wilayah 3",34,32],["UNIT-042","KABUPATEN TASIKMALAYA","Wilayah 3",29,30],["UNIT-043","TEGAL","Wilayah 3",12,10],["UNIT-044","JATINANGOR","Wilayah 1",12,8],
+      ["UNIT-030","BANJAR","Wilayah 3",13,13],["UNIT-031","CIAMIS","Wilayah 3",32,31],["UNIT-032","CIREBON","Wilayah 3",29,27],["UNIT-033","GARUT","Wilayah 3",39,40],["UNIT-034","INDRAMAYU","Wilayah 3",26,27],["UNIT-035","KUNINGAN","Wilayah 3",25,27],["UNIT-036","PANGANDARAN","Wilayah 3",13,10],["UNIT-037","PATROL","Wilayah 3",16,14],["UNIT-038","SUMBER","Wilayah 3",32,35],["UNIT-039","SUMEDANG","Wilayah 3",33,29],["UNIT-040","TASIKMALAYA","Wilayah 3",26,26],["UNIT-041","MAJALENGKA","Wilayah 3",34,32],["UNIT-042","KABUPATEN TASIKMALAYA","Wilayah 3",29,30],["UNIT-043","TEGAL","Wilayah 3",12,10],["UNIT-044","JATINANGOR","Wilayah 3",12,8],
       ["UNIT-045","KABUPATEN TANGERANG","Wilayah 4",29,29],["UNIT-046","BANDAR LAMPUNG","Wilayah 4",10,11],["UNIT-047","CILEGON","Wilayah 4",20,18],["UNIT-048","KHUSUS BANTEN","Wilayah 4",38,34],["UNIT-049","PANDEGLANG","Wilayah 4",14,14],["UNIT-050","RANGKASBITUNG","Wilayah 4",21,19],["UNIT-051","TANGERANG","Wilayah 4",36,32],["UNIT-052","TANGERANG SELATAN","Wilayah 4",30,29],["UNIT-053","LABUAN","Wilayah 4",14,14],["UNIT-054","BATAM","Wilayah 4",7,7],["UNIT-055","PALEMBANG","Wilayah 4",6,9],["UNIT-056","PEKANBARU","Wilayah 4",4,4],["UNIT-057","MEDAN","Wilayah 4",8,7],
       ["UNIT-058","BALIKPAPAN","Wilayah 5",6,5],["UNIT-059","BANJARMASIN","Wilayah 5",6,5],["UNIT-060","DENPASAR","Wilayah 5",6,5],["UNIT-061","MAKASSAR","Wilayah 5",7,6],["UNIT-062","SURABAYA","Wilayah 5",23,26],["UNIT-063","SURAKARTA","Wilayah 5",12,12],["UNIT-064","SEMARANG","Wilayah 5",11,10]
     ];
+
+    function normalizeWilayah(val) {
+      const s = String(val || "ALL").trim();
+      if (!s || s.toUpperCase() === "ALL") return "ALL";
+      return s.replace(/^kanwil\s+/i, "Wilayah ").replace(/\s+/g, " ");
+    }
 
     function buildDefaultState() {
       return {
@@ -508,7 +514,7 @@
     let userMeta = null;
     try { userMeta = JSON.parse(sessionStorage.getItem(USER_META_KEY) || "null"); } catch {}
     if (currentRole && userMeta) {
-      ROLE_WILAYAH[currentRole] = userMeta.scopeWilayah === "ALL" ? "ALL" : (userMeta.scopeWilayah || "ALL");
+      ROLE_WILAYAH[currentRole] = normalizeWilayah(userMeta.scopeWilayah);
     }
 
     let expandHcsAll = false, sortField = "kode", sortDir = "asc", activeModalUnit = null;
@@ -562,13 +568,13 @@
         userMeta = u;
         const roleLower = String(u.role || "").toLowerCase();
         currentRole = (roleLower === "super admin" || roleLower === "rmk_pusat") ? "RMK_PUSAT" : (u.username || u.role);
-        ROLE_WILAYAH[currentRole] = (!u.scopeWilayah || u.scopeWilayah === "ALL") ? "ALL" : u.scopeWilayah;
+        ROLE_WILAYAH[currentRole] = normalizeWilayah(u.scopeWilayah);
         sessionStorage.setItem(SESSION_KEY, currentRole);
         sessionStorage.setItem(USER_META_KEY, JSON.stringify(u));
         document.getElementById("gatePinInput").value = "";
         applySessionVisibility();
         await syncAndRender();
-        showToast(`Masuk sebagai ${u.nama || u.username} (${u.scopeWilayah || "ALL"}).`);
+        showToast(`Masuk sebagai ${u.nama || u.username} (${ROLE_WILAYAH[currentRole]}).`);
       } catch {
         errEl.textContent = "Gagal memverifikasi PIN ke server.";
         errEl.classList.remove("hidden");
@@ -664,19 +670,20 @@
     }
 
     function getScopedWilayahFilter() {
-      if (currentRole === "RMK_PUSAT") return document.getElementById("filterWilayahScope").value || "ALL";
-      return ROLE_WILAYAH[currentRole] || "ALL";
+      if (currentRole === "RMK_PUSAT") return normalizeWilayah(document.getElementById("filterWilayahScope").value || "ALL");
+      return normalizeWilayah(ROLE_WILAYAH[currentRole] || "ALL");
     }
 
     function getScopedFormasi() {
       const scope = getScopedWilayahFilter();
-      const selectedPeriode = document.getElementById("filterPosisiData").value;
-      const hasPeriodeCol = state.formasi.some(d => d.periode);
-      return state.formasi.filter(d => {
-        const matchScope = scope === "ALL" || d.wilayah === scope;
-        const matchPeriode = !hasPeriodeCol || !selectedPeriode || d.periode === selectedPeriode;
-        return matchScope && matchPeriode;
-      });
+      const selectedPeriode = (document.getElementById("filterPosisiData").value || "").trim();
+      const hasPeriodeCol = state.formasi.some(d => String(d.periode || "").trim() !== "");
+
+      const byScope = state.formasi.filter(d => scope === "ALL" || normalizeWilayah(d.wilayah) === scope);
+      if (!hasPeriodeCol || !selectedPeriode) return byScope;
+
+      const byPeriode = byScope.filter(d => String(d.periode || "").trim() === selectedPeriode);
+      return byPeriode.length ? byPeriode : byScope;
     }
 
     function getStatus(target, hcs) { return hcs < target ? "Kurang" : hcs === target ? "Sesuai" : "Over"; }
@@ -695,28 +702,28 @@
 
     function exportFormasiExcel() {
       const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan;
-      const scopedTrn = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope);
+      const scopedTrn = state.turnover.filter(t => scope === "ALL" || normalizeWilayah(t.wilayah) === scope);
       const rows = sortFormasiRows(getScopedFormasi(), mode, scopedTrn).map(d => {
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
         return [d.kode, d.unit, d.wilayah, d.periode || "-", t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length, getStatus(t, h)];
       });
-      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(" ", "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", "Periode Update", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
+      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(/\s+/g, "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", "Periode Update", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
     }
 
     function exportTurnoverExcel() {
       const scope = getScopedWilayahFilter();
-      const rows = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope).map(t => [
+      const rows = state.turnover.filter(t => scope === "ALL" || normalizeWilayah(t.wilayah) === scope).map(t => [
         t.id, t.wilayah, t.unit, t.nip || "-", t.nama, t.kategori === "FL_TO_NONFL" ? "-" : (t.jabatan || "-"),
         t.kategori, t.kategori === "FL_TO_NONFL" ? (t.statusPerubahan || "-") : "-", t.kategori === "FL_TO_NONFL" ? (t.jabatanBaru || "-") : "-", t.tanggal, t.status
       ]);
-      downloadExcelTable(`nominatif-turnover-${scope.toLowerCase().replace(" ", "")}.xls`, ["ID", "Wilayah", "Unit", "NIP", "Nama", "Jabatan", "Kategori", "Status FL->NonFL", "Jabatan Baru", "Tanggal", "Status"], rows);
+      downloadExcelTable(`nominatif-turnover-${scope.toLowerCase().replace(/\s+/g, "")}.xls`, ["ID", "Wilayah", "Unit", "NIP", "Nama", "Jabatan", "Kategori", "Status FL->NonFL", "Jabatan Baru", "Tanggal", "Status"], rows);
     }
 
     function exportRekapExcel() {
       const scope = getScopedWilayahFilter(), bulan = document.getElementById("filterBulanRekap").value;
-      const rows = state.pengajuan.filter(r => (scope === "ALL" || r.wilayah === scope) && (bulan === "ALL" || r.periode === bulan))
+      const rows = state.pengajuan.filter(r => (scope === "ALL" || normalizeWilayah(r.wilayah) === scope) && (bulan === "ALL" || r.periode === bulan))
         .map(r => [r.id, r.periode, r.wilayah, r.unit, r.jumlah, r.proyeksiPsikotes, r.accAdmin, r.rincian, r.status]);
-      downloadExcelTable(`rekap-pengajuan-${scope.toLowerCase().replace(" ", "")}.xls`, ["ID Ref", "Periode", "Wilayah", "Unit Kerja", "Jumlah", "Proyeksi (1:3)", "ACC Admin", "Rincian Kandidat", "Status"], rows);
+      downloadExcelTable(`rekap-pengajuan-${scope.toLowerCase().replace(/\s+/g, "")}.xls`, ["ID Ref", "Periode", "Wilayah", "Unit Kerja", "Jumlah", "Proyeksi (1:3)", "ACC Admin", "Rincian Kandidat", "Status"], rows);
     }
 
     function toggleExpandHcs() { expandHcsAll = !expandHcsAll; renderAll(); }
@@ -798,8 +805,8 @@
         : "text-xs font-semibold px-3.5 py-2 rounded-2xl border bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 cursor-pointer transition no-print";
 
       const scopedFormasi = getScopedFormasi();
-      const scopedTrn = state.turnover.filter(t => scope === "ALL" || t.wilayah === scope);
-      const scopedReq = state.pengajuan.filter(r => scope === "ALL" || r.wilayah === scope);
+      const scopedTrn = state.turnover.filter(t => scope === "ALL" || normalizeWilayah(t.wilayah) === scope);
+      const scopedReq = state.pengajuan.filter(r => scope === "ALL" || normalizeWilayah(r.wilayah) === scope);
 
       const totalTarget = scopedFormasi.reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0);
       const totalOrg = scopedFormasi.reduce((s, d) => s + d.organik, 0);
@@ -841,13 +848,13 @@
         </tr>
       `;
 
-      document.getElementById("tableFormasiBody").innerHTML = sorted.map(d => {
+      document.getElementById("tableFormasiBody").innerHTML = sorted.length ? sorted.map(d => {
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi, gap = h - t, st = getStatus(t, h);
         const trnOpen = scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN");
         const trnBadge = trnOpen.length ? `<button onclick="switchTab('turnover')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-950 cursor-pointer">${trnOpen.length} org</button>` : `<span class="text-slate-400">-</span>`;
         const btn = open ? `<button onclick="openModalPengajuanUnit('${d.unit}')" class="px-2.5 py-1 rounded-xl btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">+ Ajukan</button>` : `<button disabled class="px-2.5 py-1 rounded-xl bg-white/60 text-slate-400 border border-white text-[11px] cursor-not-allowed">Ditutup</button>`;
         return `<tr class="hover:bg-white/75 transition"><td class="px-3 py-2.5 text-slate-500 font-mono">${d.kode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${d.unit}</td>${isRmk ? `<td class="px-3 py-2.5 text-slate-600">${d.wilayah}</td>` : ""}<td class="px-3 py-2.5 text-right font-semibold">${t}</td><td class="px-3 py-2.5 text-right hcs-cell">${h}</td>${expandHcsAll ? `<td class="px-3 py-2.5 text-right hcs-sub-cell">${d.organik}</td><td class="px-3 py-2.5 text-right hcs-sub-cell">${d.abdi}</td>` : ""}<td class="px-3 py-2.5 text-right">${t ? ((h / t) * 100).toFixed(1) : "0.0"}%</td><td class="px-3 py-2.5 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td><td class="px-3 py-2.5 text-center">${trnBadge}</td><td class="px-3 py-2.5 text-center">${badgeStatusFormasi(st)}</td><td class="px-3 py-2.5 text-center no-print">${btn}</td></tr>`;
-      }).join("");
+      }).join("") : `<tr><td colspan="${expandHcsAll ? 12 : 10}" class="px-4 py-8 text-center text-slate-400">Tidak ada data unit kerja untuk cakupan ${scope}.</td></tr>`;
 
       const kontrak = scopedTrn.filter(t => t.kategori === "KONTRAK_HABIS"), resign = scopedTrn.filter(t => t.kategori === "RESIGN_LALU"), flNonFl = scopedTrn.filter(t => t.kategori === "FL_TO_NONFL");
       document.getElementById("countKontrakHabis").textContent = kontrak.length;
@@ -876,8 +883,8 @@
       if (isRmk && scope === "ALL") {
         const wList = ["Wilayah 1", "Wilayah 2", "Wilayah 3", "Wilayah 4", "Wilayah 5"];
         chartLabels = wList;
-        chartTarget = wList.map(w => scopedFormasi.filter(d => d.wilayah === w).reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0));
-        chartHcs = wList.map(w => scopedFormasi.filter(d => d.wilayah === w).reduce((s, d) => s + d.organik + d.abdi, 0));
+        chartTarget = wList.map(w => scopedFormasi.filter(d => normalizeWilayah(d.wilayah) === w).reduce((s, d) => s + (mode === "efficiency" ? d.efficiency : d.optimum), 0));
+        chartHcs = wList.map(w => scopedFormasi.filter(d => normalizeWilayah(d.wilayah) === w).reduce((s, d) => s + d.organik + d.abdi, 0));
       } else {
         const chartUnits = scopedFormasi.slice(0, 8);
         chartLabels = chartUnits.map(d => d.unit);
@@ -946,9 +953,9 @@
     async function openModalPengajuanUnit(unitName) {
       state = await apiFetchState();
       if (!state.config.periodeDibuka) return showToast("Periode pengajuan telah ditutup.");
-      const isRmk = currentRole === "RMK_PUSAT", scope = ROLE_WILAYAH[currentRole] || "ALL";
-      const found = getScopedFormasi().find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope))
-        || state.formasi.find(d => d.unit === unitName && (isRmk || scope === "ALL" || d.wilayah === scope));
+      const isRmk = currentRole === "RMK_PUSAT", scope = normalizeWilayah(ROLE_WILAYAH[currentRole] || "ALL");
+      const found = getScopedFormasi().find(d => d.unit === unitName && (isRmk || scope === "ALL" || normalizeWilayah(d.wilayah) === scope))
+        || state.formasi.find(d => d.unit === unitName && (isRmk || scope === "ALL" || normalizeWilayah(d.wilayah) === scope));
       if (!found) return showToast("Akses unit ditolak.");
 
       activeModalUnit = unitName;
