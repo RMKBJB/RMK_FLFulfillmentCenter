@@ -180,9 +180,9 @@
         <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-sm font-bold text-slate-900">Pengaturan Plafon Anggaran Wilayah</h2>
-            <p class="text-xs text-slate-500">Khusus RMK Pusat — di dashboard utama (index.html) bersifat read-only / given untuk HCBP</p>
+            <p class="text-xs text-slate-500">Tersimpan ke tab Config Spreadsheet — di dashboard utama (index.html) bersifat read-only / given untuk HCBP</p>
           </div>
-          <button onclick="saveAllPlafon()" class="px-4 py-2 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
+          <button id="btnSaveAllPlafon" onclick="saveAllPlafon()" class="px-4 py-2 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
             Simpan Semua Plafon
           </button>
         </div>
@@ -251,11 +251,20 @@
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900/90 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl"></div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwoRBpXLH6ED4FgXgSETdj5exZk3I_81QwGB0OhmfQQjw7kRbaf2LauRq76NMdujBFcYA/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxbZVOLs4x1-wX1ssAy5pafWhl-Oo-8zUbQDv1VN_8lyXC3ScCcDAL4FLEvOurCwIbMgA/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const ADMIN_UNLOCK_KEY = "FFC_ADMIN_UNLOCKED";
     const BUDGET_KEY = "FFC_ANGGARAN_WILAYAH_V1";
     const PLAFON_KEYS = ["ALL", "Wilayah 1", "Wilayah 2", "Wilayah 3", "Wilayah 4", "Wilayah 5"];
+
+    const DEFAULT_PLAFON = {
+      ALL: 150000000,
+      "Wilayah 1": 45000000,
+      "Wilayah 2": 35000000,
+      "Wilayah 3": 35000000,
+      "Wilayah 4": 25000000,
+      "Wilayah 5": 10000000
+    };
 
     function normalizeWilayah(val) {
       const s = String(val || "ALL").trim();
@@ -267,16 +276,9 @@
       try {
         const raw = localStorage.getItem(BUDGET_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        return Object.assign({
-          ALL: 150000000,
-          "Wilayah 1": 45000000,
-          "Wilayah 2": 35000000,
-          "Wilayah 3": 35000000,
-          "Wilayah 4": 25000000,
-          "Wilayah 5": 10000000
-        }, parsed);
+        return Object.assign({}, DEFAULT_PLAFON, parsed);
       } catch {
-        return { ALL: 150000000 };
+        return Object.assign({}, DEFAULT_PLAFON);
       }
     }
 
@@ -291,8 +293,8 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] };
-      } catch { return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650 }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] }; }
+        return raw ? JSON.parse(raw) : { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650, plafon: DEFAULT_PLAFON }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] };
+      } catch { return { config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650, plafon: DEFAULT_PLAFON }, formasi: [], periodeList: [], turnover: [], pengajuan: [], auditLogs: [] }; }
     }
 
     function saveState(st) { localStorage.setItem(STORE_KEY, JSON.stringify(st)); }
@@ -301,7 +303,10 @@
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: "GET" });
         const json = await res.json();
-        if (json && json.ok && json.data) { saveState(json.data); return json.data; }
+        if (json && json.ok && json.data) {
+          saveState(json.data);
+          return json.data;
+        }
       } catch (err) { console.warn("Fallback ke localStorage:", err); }
       return loadState();
     }
@@ -324,7 +329,14 @@
       window._tt = setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
-    async function syncAdminState() { state = await apiFetchState(); renderAdminAll(); }
+    async function syncAdminState() {
+      state = await apiFetchState();
+      if (state.config && state.config.plafon) {
+        anggaranMap = Object.assign({}, loadAnggaranMap(), state.config.plafon);
+        saveAnggaranMap(anggaranMap);
+      }
+      renderAdminAll();
+    }
 
     async function manualAdminRefresh() {
       const btn = document.getElementById("btnAdminRefresh");
@@ -369,24 +381,50 @@
       });
     }
 
-    function saveSinglePlafon(key) {
+    async function saveSinglePlafon(key) {
+      if (isSaving) return;
       const idx = PLAFON_KEYS.indexOf(key);
       const inp = document.getElementById(`plafon_inp_${idx}`);
       if (!inp) return;
-      anggaranMap[key] = Math.max(0, Number(inp.value) || 0);
-      saveAnggaranMap(anggaranMap);
-      renderAdminAll();
-      showToast(`Plafon ${key === "ALL" ? "Semua Wilayah" : key} disimpan.`);
+      const val = Math.max(0, Number(inp.value) || 0);
+      isSaving = true;
+      try {
+        const res = await apiPostAction({ action: "updatePlafon", actor: "RMK_PUSAT", plafon: { [key]: val } });
+        if (!res.ok) return showToast(res.error || "Gagal menyimpan plafon.");
+        anggaranMap[key] = val;
+        saveAnggaranMap(anggaranMap);
+        await syncAdminState();
+        showToast(`Plafon ${key === "ALL" ? "Semua Wilayah" : key} tersimpan di Spreadsheet.`);
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+      }
     }
 
-    function saveAllPlafon() {
+    async function saveAllPlafon() {
+      if (isSaving) return;
+      const payload = {};
       PLAFON_KEYS.forEach((key, idx) => {
         const inp = document.getElementById(`plafon_inp_${idx}`);
-        if (inp) anggaranMap[key] = Math.max(0, Number(inp.value) || 0);
+        if (inp) payload[key] = Math.max(0, Number(inp.value) || 0);
       });
-      saveAnggaranMap(anggaranMap);
-      renderAdminAll();
-      showToast("Semua plafon anggaran wilayah disimpan.");
+      isSaving = true;
+      const btn = document.getElementById("btnSaveAllPlafon");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        const res = await apiPostAction({ action: "updatePlafon", actor: "RMK_PUSAT", plafon: payload });
+        if (!res.ok) return showToast(res.error || "Gagal menyimpan semua plafon.");
+        Object.assign(anggaranMap, payload);
+        saveAnggaranMap(anggaranMap);
+        await syncAdminState();
+        showToast("Semua plafon anggaran wilayah tersimpan di Spreadsheet.");
+      } catch {
+        showToast("Koneksi ke Spreadsheet gagal.");
+      } finally {
+        isSaving = false;
+        btn.disabled = false; btn.textContent = "Simpan Semua Plafon";
+      }
     }
 
     function toggleAdmSort(field) {
