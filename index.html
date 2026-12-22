@@ -180,7 +180,7 @@
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-orange-400"></div>
         <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Pengajuan Aktif</p>
         <p id="kpiReq" class="text-2xl font-extrabold mt-1 text-amber-700">0</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Menunggu review</p>
+        <p id="kpiReqSub" class="text-[11px] text-slate-500 mt-0.5">Menunggu review</p>
       </div>
       <div class="ios-glass card-3d p-4 relative overflow-hidden bg-emerald-50/50 ring-1 ring-emerald-400/40">
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 to-teal-600"></div>
@@ -652,7 +652,7 @@
       btn.disabled = true; btn.textContent = "Memverifikasi...";
 
       try {
-        const res = await apiPostAction({ action: "loginByPin", pin });
+        const res = await apiPostAction({ action: "verifyPin", pin });
         if (!res.ok) {
           errEl.textContent = res.error || "PIN tidak dikenali.";
           errEl.classList.remove("hidden");
@@ -661,7 +661,7 @@
         const u = res.user;
         userMeta = u;
         const roleLower = String(u.role || "").toLowerCase();
-        currentRole = (roleLower === "super admin" || roleLower === "rmk_pusat") ? "RMK_PUSAT" : (u.username || u.role);
+        currentRole = (roleLower === "super admin" || roleLower === "rmk_pusat" || roleLower.includes("super")) ? "RMK_PUSAT" : (u.username || u.role);
         ROLE_WILAYAH[currentRole] = normalizeWilayah(u.scopeWilayah);
         sessionStorage.setItem(SESSION_KEY, currentRole);
         sessionStorage.setItem(USER_META_KEY, JSON.stringify(u));
@@ -1147,20 +1147,6 @@
 
     function closeModalPengajuan() { document.getElementById("modalPengajuan").classList.add("hidden"); }
 
-    function fileToBase64Obj(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
-        if (file.size > 5 * 1024 * 1024) return reject(new Error(`Ukuran file ${file.name} melebihi 5 MB.`));
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = String(reader.result || "");
-          resolve({ name: file.name, mimeType: file.type || "application/octet-stream", base64: res.includes(",") ? res.split(",")[1] : res });
-        };
-        reader.onerror = () => reject(new Error(`Gagal membaca file ${file.name}.`));
-        reader.readAsDataURL(file);
-      });
-    }
-
     async function submitPengajuan(e) {
       e.preventDefault();
       if (isSubmitting) return;
@@ -1168,7 +1154,7 @@
       if (!rows.length) return showToast("Minimal 1 baris kebutuhan diperlukan.");
 
       const btn = document.getElementById("btnSubmitReq");
-      isSubmitting = true; btn.disabled = true; btn.textContent = "Mengunggah & menyimpan...";
+      isSubmitting = true; btn.disabled = true; btn.textContent = "Menyimpan...";
 
       try {
         const unitName = document.getElementById("reqUnitHidden").value;
@@ -1177,25 +1163,29 @@
         const maxKandidat = rows.length * 3;
         const kandidatAdjust = Math.min(maxKandidat, Math.max(0, Number(document.getElementById("reqKandidatAdjust").value) || 0));
 
-        const items = [];
+        const rincianList = [];
         for (const row of rows) {
+          const jenis = row.querySelector(".row-jenis").value;
+          const nama = row.querySelector(".row-nama").value.trim();
+          const alasan = row.querySelector(".row-alasan").value.trim();
+          const memo = row.querySelector(".row-no-memo").value.trim();
           const fi = row.querySelector(".row-dokumen");
-          const file = fi && fi.files && fi.files[0] ? fi.files[0] : null;
-          items.push({
-            jenis: row.querySelector(".row-jenis").value,
-            nama: row.querySelector(".row-nama").value.trim(),
-            alasan: row.querySelector(".row-alasan").value.trim(),
-            memo: row.querySelector(".row-no-memo").value.trim(),
-            docName: file ? file.name : "",
-            file: file ? await fileToBase64Obj(file) : null
-          });
+          const docName = fi && fi.files && fi.files[0] ? fi.files[0].name : "";
+          let line = `[${jenis}] ${nama} — ${alasan}`;
+          if (memo) line += ` | Memo: ${memo}`;
+          if (docName) line += ` | File: ${docName}`;
+          rincianList.push(line);
         }
+
         const apiRes = await apiPostAction({
-          action: "submitPengajuan", actor: currentRole, periode, unit: unitName,
+          action: "createPengajuan",
+          actor: currentRole,
+          periode,
+          unit: unitName,
           wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole],
-          jumlah: items.length,
+          jumlah: rows.length,
           proyeksiPsikotes: kandidatAdjust,
-          items, trnIds: []
+          rincian: rincianList.join("; ")
         });
         if (!apiRes.ok) { showToast(apiRes.error || "Gagal menyimpan ke Spreadsheet."); return; }
         closeModalPengajuan(); switchTab("pengajuan"); await syncAndRender();
