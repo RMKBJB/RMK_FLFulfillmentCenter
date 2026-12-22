@@ -302,7 +302,7 @@
 
         <div class="ios-glass card-3d overflow-hidden">
           <div class="px-4 py-3 border-b border-rose-200/70 bg-rose-400/15">
-            <h4 class="text-xs font-bold text-rose-950 uppercase tracking-wide">Frontliner Resign Bulan (Sebelumnya)</h4>
+            <h4 class="text-xs font-bold text-rose-950 uppercase tracking-wide">Frontliner Resign</h4>
             <p class="text-[11px] text-rose-800">Nama, NIP, dan Jabatan</p>
           </div>
           <div id="groupedResignLalu" class="p-3.5 space-y-2.5"></div>
@@ -463,6 +463,38 @@
       return s.replace(/^kanwil\s+/i, "Wilayah ").replace(/\s+/g, " ");
     }
 
+    function resolveActiveMonthKey(selectedPeriode) {
+      const raw = String(selectedPeriode || "").trim();
+      const ymMatch = raw.match(/\b(20\d{2}-\d{2})\b/);
+      if (ymMatch) return ymMatch[1];
+
+      const bulanMap = {
+        januari: "01", februari: "02", maret: "03", april: "04", mei: "05", juni: "06",
+        juli: "07", agustus: "08", september: "09", oktober: "10", november: "11", desember: "12",
+        jan: "01", feb: "02", mar: "03", apr: "04", jun: "06", jul: "07", agu: "08",
+        sep: "09", okt: "10", nov: "11", des: "12"
+      };
+      const lower = raw.toLowerCase();
+      const yearMatch = lower.match(/\b(20\d{2})\b/);
+      for (const [k, mm] of Object.entries(bulanMap)) {
+        if (new RegExp(`\\b${k}\\b`, "i").test(lower)) {
+          return `${yearMatch ? yearMatch[1] : "2026"}-${mm}`;
+        }
+      }
+      return "2026-12";
+    }
+
+    function getJumlahDiajukanUnit(unitName, monthKey) {
+      return state.pengajuan
+        .filter(r => String(r.unit || "").trim() === String(unitName || "").trim())
+        .filter(r => {
+          const p = String(r.periode || "").trim();
+          if (!monthKey) return true;
+          return p === monthKey || p.startsWith(monthKey);
+        })
+        .reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
+    }
+
     function buildDefaultState() {
       return {
         config: { periodeDibuka: false, mppAcuan: "optimum", tarifPsikotes: 460650, posisiData: "Desember 2026" },
@@ -616,7 +648,7 @@
       return `<span class="sort-icon">${sortDir === "asc" ? "↑" : "↓"}</span>`;
     }
 
-    function sortFormasiRows(rows, mode, scopedTrn) {
+    function sortFormasiRows(rows, mode, scopedTrn, monthKey) {
       const statusRank = { Kurang: 0, Sesuai: 1, Over: 2 };
       const mult = sortDir === "asc" ? 1 : -1;
       return [...rows].sort((a, b) => {
@@ -633,7 +665,8 @@
           case "abdi": return (a.abdi - b.abdi) * mult;
           case "pct": return (((tA ? hA / tA : 0) - (tB ? hB / tB : 0))) * mult;
           case "gap": return ((hA - tA) - (hB - tB)) * mult;
-          case "turnover": return (scopedTrn.filter(x => x.unit === a.unit && x.status === "OPEN").length - scopedTrn.filter(x => x.unit === b.unit && x.status === "OPEN").length) * mult;
+          case "turnover": return (scopedTrn.filter(x => x.unit === a.unit).length - scopedTrn.filter(x => x.unit === b.unit).length) * mult;
+          case "jumlahDiajukan": return (getJumlahDiajukanUnit(a.unit, monthKey) - getJumlahDiajukanUnit(b.unit, monthKey)) * mult;
           case "status": return ((statusRank[getStatus(tA, hA)] ?? 9) - (statusRank[getStatus(tB, hB)] ?? 9)) * mult;
           default: return 0;
         }
@@ -702,12 +735,14 @@
 
     function exportFormasiExcel() {
       const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan;
+      const posisi = document.getElementById("filterPosisiData").value || state.config.posisiData || "Desember 2026";
+      const monthKey = resolveActiveMonthKey(posisi);
       const scopedTrn = state.turnover.filter(t => scope === "ALL" || normalizeWilayah(t.wilayah) === scope);
-      const rows = sortFormasiRows(getScopedFormasi(), mode, scopedTrn).map(d => {
+      const rows = sortFormasiRows(getScopedFormasi(), mode, scopedTrn, monthKey).map(d => {
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
-        return [d.kode, d.unit, d.wilayah, d.periode || "-", t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN").length, getStatus(t, h)];
+        return [d.kode, d.unit, d.wilayah, d.periode || "-", t, h, d.organik, d.abdi, t ? ((h / t) * 100).toFixed(1) + "%" : "0.0%", h - t, scopedTrn.filter(x => x.unit === d.unit).length, getStatus(t, h), getJumlahDiajukanUnit(d.unit, monthKey)];
       });
-      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(/\s+/g, "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", "Periode Update", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status"], rows);
+      downloadExcelTable(`monitoring-formasi-${scope.toLowerCase().replace(/\s+/g, "")}.xls`, ["Kode", "Unit Kerja", "Wilayah", "Periode Update", `MPP (${mode})`, "Eksisting HCS", "Organik", "Abdi bjb", "% Fulfillment", "Gap", "Turnover", "Status", "Jumlah Diajukan"], rows);
     }
 
     function exportTurnoverExcel() {
@@ -756,16 +791,14 @@
           </div>
           <div class="divide-y divide-slate-200/40">
             ${grp.members.map(m => {
-              const tag = m.status === "DIAJUKAN" ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-800 font-semibold">Diajukan</span>`
-                : m.status === "SKIPPED" ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-slate-200 text-slate-600 font-semibold">Lewati</span>` : "";
               if (isFl) {
                 const statusBadge = m.statusPerubahan === "Pensiun"
                   ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-950">Pensiun</span>`
                   : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/20 text-sky-950">Mutasi Jabatan</span>`;
                 const jbtBaru = m.jabatanBaru && m.jabatanBaru !== "-" ? `<p class="text-[11px] text-sky-800 mt-0.5">Jabatan Baru: <span class="font-semibold">${m.jabatanBaru}</span></p>` : "";
-                return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}${tag}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><div class="mt-1">${statusBadge}</div>${jbtBaru}</div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
+                return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><div class="mt-1">${statusBadge}</div>${jbtBaru}</div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
               }
-              return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}${tag}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><p class="text-[11px] text-slate-600">${m.jabatan || "-"}</p></div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
+              return `<div class="px-3 py-2.5 flex items-start justify-between gap-2 text-xs"><div><p class="font-semibold text-slate-900">${m.nama}</p><p class="text-[10px] text-slate-500 font-mono">NIP: ${m.nip || "-"}</p><p class="text-[11px] text-slate-600">${m.jabatan || "-"}</p></div><span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${m.tanggal}</span></div>`;
             }).join("")}
           </div>
         </div>
@@ -783,6 +816,7 @@
 
       const scope = getScopedWilayahFilter(), mode = state.config.mppAcuan || "optimum", open = Boolean(state.config.periodeDibuka);
       const posisi = document.getElementById("filterPosisiData").value || state.config.posisiData || "Desember 2026";
+      const monthKey = resolveActiveMonthKey(posisi);
       const tarif = Number(state.config.tarifPsikotes) || 460650;
 
       document.getElementById("headerSubtitle").textContent = isRmk
@@ -830,7 +864,7 @@
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi;
         return (d.unit.toLowerCase().includes(q) || (isRmk && d.wilayah.toLowerCase().includes(q))) && (fs === "ALL" || getStatus(t, h) === fs);
       });
-      const sorted = sortFormasiRows(filtered, mode, scopedTrn);
+      const sorted = sortFormasiRows(filtered, mode, scopedTrn, monthKey);
 
       document.getElementById("tableFormasiHead").innerHTML = `
         <tr class="bg-white/65 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
@@ -845,16 +879,21 @@
           <th class="px-3 py-3 font-semibold text-center ${sortField === "turnover" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('turnover')" class="sort-btn justify-center w-full uppercase">Turnover ${sortIndicator("turnover")}</button></th>
           <th class="px-3 py-3 font-semibold text-center ${sortField === "status" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('status')" class="sort-btn justify-center w-full uppercase">Status ${sortIndicator("status")}</button></th>
           <th class="px-3 py-3 font-semibold text-center no-print">Pengajuan</th>
+          <th class="px-3 py-3 font-semibold text-center ${sortField === "jumlahDiajukan" ? "sort-active" : ""}"><button type="button" onclick="toggleSort('jumlahDiajukan')" class="sort-btn justify-center w-full uppercase">Jumlah Diajukan ${sortIndicator("jumlahDiajukan")}</button></th>
         </tr>
       `;
 
       document.getElementById("tableFormasiBody").innerHTML = sorted.length ? sorted.map(d => {
         const t = mode === "efficiency" ? d.efficiency : d.optimum, h = d.organik + d.abdi, gap = h - t, st = getStatus(t, h);
-        const trnOpen = scopedTrn.filter(x => x.unit === d.unit && x.status === "OPEN");
-        const trnBadge = trnOpen.length ? `<button onclick="switchTab('turnover')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-950 cursor-pointer">${trnOpen.length} org</button>` : `<span class="text-slate-400">-</span>`;
+        const trnUnit = scopedTrn.filter(x => x.unit === d.unit);
+        const trnBadge = trnUnit.length ? `<button onclick="switchTab('turnover')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-950 cursor-pointer">${trnUnit.length} org</button>` : `<span class="text-slate-400">-</span>`;
+        const jmlDiajukan = getJumlahDiajukanUnit(d.unit, monthKey);
+        const jmlBadge = jmlDiajukan > 0
+          ? `<button onclick="switchTab('pengajuan')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-900 border border-sky-300/70 cursor-pointer">${jmlDiajukan} org</button>`
+          : `<span class="text-slate-400">-</span>`;
         const btn = open ? `<button onclick="openModalPengajuanUnit('${d.unit}')" class="px-2.5 py-1 rounded-xl btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">+ Ajukan</button>` : `<button disabled class="px-2.5 py-1 rounded-xl bg-white/60 text-slate-400 border border-white text-[11px] cursor-not-allowed">Ditutup</button>`;
-        return `<tr class="hover:bg-white/75 transition"><td class="px-3 py-2.5 text-slate-500 font-mono">${d.kode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${d.unit}</td>${isRmk ? `<td class="px-3 py-2.5 text-slate-600">${d.wilayah}</td>` : ""}<td class="px-3 py-2.5 text-right font-semibold">${t}</td><td class="px-3 py-2.5 text-right hcs-cell">${h}</td>${expandHcsAll ? `<td class="px-3 py-2.5 text-right hcs-sub-cell">${d.organik}</td><td class="px-3 py-2.5 text-right hcs-sub-cell">${d.abdi}</td>` : ""}<td class="px-3 py-2.5 text-right">${t ? ((h / t) * 100).toFixed(1) : "0.0"}%</td><td class="px-3 py-2.5 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td><td class="px-3 py-2.5 text-center">${trnBadge}</td><td class="px-3 py-2.5 text-center">${badgeStatusFormasi(st)}</td><td class="px-3 py-2.5 text-center no-print">${btn}</td></tr>`;
-      }).join("") : `<tr><td colspan="${expandHcsAll ? 12 : 10}" class="px-4 py-8 text-center text-slate-400">Tidak ada data unit kerja untuk cakupan ${scope}.</td></tr>`;
+        return `<tr class="hover:bg-white/75 transition"><td class="px-3 py-2.5 text-slate-500 font-mono">${d.kode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${d.unit}</td>${isRmk ? `<td class="px-3 py-2.5 text-slate-600">${d.wilayah}</td>` : ""}<td class="px-3 py-2.5 text-right font-semibold">${t}</td><td class="px-3 py-2.5 text-right hcs-cell">${h}</td>${expandHcsAll ? `<td class="px-3 py-2.5 text-right hcs-sub-cell">${d.organik}</td><td class="px-3 py-2.5 text-right hcs-sub-cell">${d.abdi}</td>` : ""}<td class="px-3 py-2.5 text-right">${t ? ((h / t) * 100).toFixed(1) : "0.0"}%</td><td class="px-3 py-2.5 text-right font-bold ${gap < 0 ? "text-rose-600" : "text-emerald-700"}">${gap > 0 ? "+" + gap : gap}</td><td class="px-3 py-2.5 text-center">${trnBadge}</td><td class="px-3 py-2.5 text-center">${badgeStatusFormasi(st)}</td><td class="px-3 py-2.5 text-center no-print">${btn}</td><td class="px-3 py-2.5 text-center">${jmlBadge}</td></tr>`;
+      }).join("") : `<tr><td colspan="${expandHcsAll ? 13 : 11}" class="px-4 py-8 text-center text-slate-400">Tidak ada data unit kerja untuk cakupan ${scope}.</td></tr>`;
 
       const kontrak = scopedTrn.filter(t => t.kategori === "KONTRAK_HABIS"), resign = scopedTrn.filter(t => t.kategori === "RESIGN_LALU"), flNonFl = scopedTrn.filter(t => t.kategori === "FL_TO_NONFL");
       document.getElementById("countKontrakHabis").textContent = kontrak.length;
@@ -964,11 +1003,11 @@
       const target = state.config.mppAcuan === "efficiency" ? found.efficiency : found.optimum, hcs = found.organik + found.abdi;
       document.getElementById("sisaKuotaHint").textContent = `Acuan: ${target} • HCS: ${hcs} (Org ${found.organik} + Abdi ${found.abdi}) • Gap: ${hcs - target}`;
 
-      const trnOpen = state.turnover.filter(t => t.unit === found.unit && t.status === "OPEN");
+      const trnUnit = state.turnover.filter(t => t.unit === found.unit);
       const container = document.getElementById("candidateRowsContainer"); container.innerHTML = "";
-      document.getElementById("modalTurnoverBanner").textContent = trnOpen.length ? `Memuat ${trnOpen.length} turnover aktif (dilindungi cek duplikasi saat kirim).` : "Tidak ada turnover aktif tersisa • Isi kebutuhan manual.";
-      if (trnOpen.length) {
-        trnOpen.forEach(t => {
+      document.getElementById("modalTurnoverBanner").textContent = trnUnit.length ? `Memuat ${trnUnit.length} data turnover unit (turnover tetap dipertahankan setelah submit).` : "Tidak ada data turnover • Isi kebutuhan manual.";
+      if (trnUnit.length) {
+        trnUnit.forEach(t => {
           const alasan = t.kategori === "KONTRAK_HABIS" ? `Habis kontrak • ${t.jabatan || ""} (${t.tanggal})` : t.kategori === "RESIGN_LALU" ? `Resign • ${t.jabatan || ""} (${t.tanggal})` : `FL → Non-FL: ${t.statusPerubahan}${t.jabatanBaru && t.jabatanBaru !== "-" ? " → " + t.jabatanBaru : ""} (${t.tanggal})`;
           addCandidateRow({ trnId: t.id, jenis: "Replacement", nama: t.nama, alasan });
         });
@@ -1006,7 +1045,6 @@
         const unitName = document.getElementById("reqUnitHidden").value;
         const unitObj = state.formasi.find(d => d.unit === unitName);
         const periode = document.getElementById("reqPeriode").value;
-        const trnIds = rows.map(r => r.dataset.trnId).filter(Boolean);
         const items = [];
         for (const row of rows) {
           const fi = row.querySelector(".row-dokumen");
@@ -1022,7 +1060,7 @@
         }
         const apiRes = await apiPostAction({
           action: "submitPengajuan", actor: currentRole, periode, unit: unitName,
-          wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole], jumlah: items.length, items, trnIds
+          wilayah: unitObj ? unitObj.wilayah : ROLE_WILAYAH[currentRole], jumlah: items.length, items, trnIds: []
         });
         if (!apiRes.ok) { showToast(apiRes.error || "Gagal menyimpan ke Spreadsheet."); return; }
         closeModalPengajuan(); switchTab("pengajuan"); await syncAndRender();
