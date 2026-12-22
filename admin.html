@@ -86,7 +86,7 @@
           <div class="w-10 h-10 rounded-2xl badge-3d-orange text-white flex items-center justify-center font-extrabold text-xs">FFC</div>
           <div>
             <h1 class="text-sm sm:text-base font-bold text-slate-900">Portal Admin — RMK Pusat</h1>
-            <p class="text-[11px] text-slate-600">Kontrol Periode, Master Formasi (63 Unit), Tarif Psikotes & Review Pengajuan</p>
+            <p class="text-[11px] text-slate-600">Kontrol Periode, Plafon Anggaran, Master Formasi (63 Unit), Tarif Psikotes & Review Pengajuan</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -138,6 +138,7 @@
 
       <div class="flex flex-wrap items-center gap-1.5 ios-glass p-1.5 rounded-2xl w-fit">
         <button id="admTabBtnReview" onclick="switchAdminTab('review')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">Review Pengajuan</button>
+        <button id="admTabBtnPlafon" onclick="switchAdminTab('plafon')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Plafon Wilayah</button>
         <button id="admTabBtnFormasi" onclick="switchAdminTab('formasi')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Master Formasi (Edit MPP & HCS)</button>
         <button id="admTabBtnAudit" onclick="switchAdminTab('audit')" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Audit Log</button>
       </div>
@@ -171,6 +172,32 @@
               </tr>
             </thead>
             <tbody id="admReviewBody" class="divide-y divide-slate-200/50 text-xs bg-white/40"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="admTabPlafon" class="ios-glass overflow-hidden hidden">
+        <div class="p-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Pengaturan Plafon Anggaran Wilayah</h2>
+            <p class="text-xs text-slate-500">Khusus RMK Pusat — di dashboard utama (index.html) bersifat read-only / given untuk HCBP</p>
+          </div>
+          <button onclick="saveAllPlafon()" class="px-4 py-2 rounded-xl btn-3d-navy text-white text-xs font-semibold cursor-pointer">
+            Simpan Semua Plafon
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-white/60 text-[11px] uppercase tracking-wider text-slate-600 border-b border-white/70">
+                <th class="px-4 py-3 font-semibold">Cakupan</th>
+                <th class="px-4 py-3 font-semibold text-right">Plafon Anggaran (Rp)</th>
+                <th class="px-4 py-3 font-semibold text-right">Realisasi Proyeksi (Rp)</th>
+                <th class="px-4 py-3 font-semibold text-right">Sisa / Over (Rp)</th>
+                <th class="px-4 py-3 font-semibold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admPlafonBody" class="divide-y divide-slate-200/50 text-xs bg-white/40"></tbody>
           </table>
         </div>
       </section>
@@ -227,6 +254,39 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwoRBpXLH6ED4FgXgSETdj5exZk3I_81QwGB0OhmfQQjw7kRbaf2LauRq76NMdujBFcYA/exec";
     const STORE_KEY = "FFC_SHARED_STATE_V1";
     const ADMIN_UNLOCK_KEY = "FFC_ADMIN_UNLOCKED";
+    const BUDGET_KEY = "FFC_ANGGARAN_WILAYAH_V1";
+    const PLAFON_KEYS = ["ALL", "Wilayah 1", "Wilayah 2", "Wilayah 3", "Wilayah 4", "Wilayah 5"];
+
+    function normalizeWilayah(val) {
+      const s = String(val || "ALL").trim();
+      if (!s || s.toUpperCase() === "ALL") return "ALL";
+      return s.replace(/^kanwil\s+/i, "Wilayah ").replace(/\s+/g, " ");
+    }
+
+    function loadAnggaranMap() {
+      try {
+        const raw = localStorage.getItem(BUDGET_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return Object.assign({
+          ALL: 150000000,
+          "Wilayah 1": 45000000,
+          "Wilayah 2": 35000000,
+          "Wilayah 3": 35000000,
+          "Wilayah 4": 25000000,
+          "Wilayah 5": 10000000
+        }, parsed);
+      } catch {
+        return { ALL: 150000000 };
+      }
+    }
+
+    function saveAnggaranMap(map) {
+      localStorage.setItem(BUDGET_KEY, JSON.stringify(map));
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+    }
 
     function loadState() {
       try {
@@ -255,7 +315,7 @@
       return await res.json();
     }
 
-    let state = loadState(), admSortField = "kode", admSortDir = "asc", isSaving = false;
+    let state = loadState(), anggaranMap = loadAnggaranMap(), admSortField = "kode", admSortDir = "asc", isSaving = false;
 
     function showToast(msg) {
       const t = document.getElementById("toastMsg");
@@ -302,11 +362,31 @@
     }
 
     function switchAdminTab(tab) {
-      ["review", "formasi", "audit"].forEach(t => {
+      ["review", "plafon", "formasi", "audit"].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
         document.getElementById("admTab" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("admTabBtn" + cap).className = t === tab ? "px-4 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer" : "px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer";
       });
+    }
+
+    function saveSinglePlafon(key) {
+      const idx = PLAFON_KEYS.indexOf(key);
+      const inp = document.getElementById(`plafon_inp_${idx}`);
+      if (!inp) return;
+      anggaranMap[key] = Math.max(0, Number(inp.value) || 0);
+      saveAnggaranMap(anggaranMap);
+      renderAdminAll();
+      showToast(`Plafon ${key === "ALL" ? "Semua Wilayah" : key} disimpan.`);
+    }
+
+    function saveAllPlafon() {
+      PLAFON_KEYS.forEach((key, idx) => {
+        const inp = document.getElementById(`plafon_inp_${idx}`);
+        if (inp) anggaranMap[key] = Math.max(0, Number(inp.value) || 0);
+      });
+      saveAnggaranMap(anggaranMap);
+      renderAdminAll();
+      showToast("Semua plafon anggaran wilayah disimpan.");
     }
 
     function toggleAdmSort(field) {
@@ -393,12 +473,13 @@
 
     function renderAdminAll() {
       const open = Boolean(state.config.periodeDibuka);
+      const tarif = Number(state.config.tarifPsikotes) || 460650;
       document.getElementById("adminPeriodeDesc").textContent = open ? "Dibuka — HCBP dapat mengajukan kebutuhan" : "Ditutup — HCBP tidak dapat submit";
       const btnP = document.getElementById("btnTogglePeriodeAdmin");
       btnP.textContent = open ? "Tutup Periode" : "Aktifkan";
       btnP.className = open ? "px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-950 border border-amber-300 cursor-pointer" : "px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer";
       document.getElementById("cfgMppAcuan").value = state.config.mppAcuan || "optimum";
-      document.getElementById("cfgTarifPsikotes").value = Number(state.config.tarifPsikotes) || 460650;
+      document.getElementById("cfgTarifPsikotes").value = tarif;
       document.getElementById("adminSumProyeksi").textContent = state.pengajuan.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
       document.getElementById("adminSumAcc").textContent = state.pengajuan.reduce((s, r) => s + (Number(r.accAdmin) || 0), 0);
 
@@ -408,6 +489,18 @@
         const rincianHtml = String(r.rincian || "-").replace(/(https?:\/\/[^\s\]]+)/g, `<a href="$1" target="_blank" class="text-sky-700 underline font-medium">Buka Lampiran</a>`);
         return `<tr class="hover:bg-white/75"><td class="px-3 py-2.5 font-mono text-slate-500">${r.id}</td><td class="px-3 py-2.5">${r.periode}</td><td class="px-3 py-2.5 font-semibold text-slate-900">${r.unit}<span class="block text-[10px] font-normal text-slate-500">${r.wilayah}</span></td><td class="px-3 py-2.5 text-center font-semibold">${r.jumlah}</td><td class="px-3 py-2.5 text-center font-bold text-indigo-700">${r.proyeksiPsikotes}</td><td class="px-3 py-2.5 text-center"><input id="acc_${r.id}" type="number" min="0" value="${r.accAdmin || 0}" class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center font-semibold" /></td><td class="px-3 py-2.5 text-slate-700 max-w-xs">${rincianHtml}</td><td class="px-3 py-2.5 text-center"><select id="st_${r.id}" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs"><option value="Menunggu Review" ${r.status === "Menunggu Review" ? "selected" : ""}>Menunggu Review</option><option value="Disetujui" ${r.status === "Disetujui" ? "selected" : ""}>Disetujui</option><option value="Ditolak" ${r.status === "Ditolak" ? "selected" : ""}>Ditolak</option></select></td><td class="px-3 py-2.5 text-center"><button onclick="saveReviewRow('${r.id}')" class="px-3 py-1 rounded-lg btn-3d-navy text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
       }).join("") : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada pengajuan.</td></tr>`;
+
+      document.getElementById("admPlafonBody").innerHTML = PLAFON_KEYS.map((key, idx) => {
+        const plafon = Number(anggaranMap[key] ?? 0);
+        const scopedReq = state.pengajuan.filter(r => key === "ALL" || normalizeWilayah(r.wilayah) === key);
+        const proj = scopedReq.reduce((s, r) => s + (Number(r.proyeksiPsikotes) || 0), 0);
+        const realisasi = proj * tarif;
+        const sisa = plafon - realisasi;
+        const sisaHtml = sisa < 0
+          ? `<span class="text-rose-700 font-bold">Over: -${formatRupiah(Math.abs(sisa))}</span>`
+          : `<span class="text-emerald-700 font-bold">Sisa: ${formatRupiah(sisa)}</span>`;
+        return `<tr class="hover:bg-white/75"><td class="px-4 py-3 font-semibold text-slate-900">${key === "ALL" ? "Semua Wilayah (Nasional)" : key}</td><td class="px-4 py-3 text-right"><input id="plafon_inp_${idx}" type="number" min="0" step="1000" value="${plafon}" class="w-40 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-right font-mono font-semibold" /></td><td class="px-4 py-3 text-right font-semibold text-slate-800">${formatRupiah(realisasi)}</td><td class="px-4 py-3 text-right">${sisaHtml}</td><td class="px-4 py-3 text-center"><button onclick="saveSinglePlafon('${key}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Simpan</button></td></tr>`;
+      }).join("");
 
       const q = (document.getElementById("admSearchUnit").value || "").toLowerCase(), fw = document.getElementById("admFilterWilayah").value, mult = admSortDir === "asc" ? 1 : -1;
       const fRows = state.formasi
